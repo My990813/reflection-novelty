@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{geometry}
@@ -24,7 +25,7 @@ LLM agents with reflection often stop improving after a few iterations---a pheno
 
 \section{Introduction}
 
-Reflexion-type agents \citep{shinn2023reflexion} improve by writing natural-language reflections after failure and conditioning subsequent attempts on them. Yet practitioners observe that gains plateau: after a few rounds the agent repeats the same reflections and stops making progress. Recent work (e.g., DORA) has named this \emph{early-stopping reflection}, treating it as a prompt-quality or data-quality problem.
+Reflexion-type agents \cite{shinn2023reflexion} improve by writing natural-language reflections after failure and conditioning subsequent attempts on them. Yet practitioners observe that gains plateau: after a few rounds the agent repeats the same reflections and stops making progress. Recent work (e.g., DORA) has named this \emph{early-stopping reflection}, treating it as a prompt-quality or data-quality problem.
 
 We ask a different question: can the stopping be understood as a \emph{dynamical} consequence of how reflection feeds back on the agent's own decision structure? We build a minimal model in which present-bias is endogenous to behavior, derive a testable signature, and check it against real reflection logs.
 
@@ -36,7 +37,7 @@ We ask a different question: can the stopping be understood as a \emph{dynamical
     \item A reusable novelty-detector tool and demo (Section~\ref{sec:tool}).
 \end{enumerate}
 
-\paragraph{What this paper is not.} The model is not a game between strategic ``today'' and ``yesterday'' selves: there is no strategic opponent, and the solution concept is steady-state analysis, not SPNE/PBE. It is a habit-formation / rational-addiction variant in the spirit of \citet{becker1988rational} and \citet{bernheim2009beyond}. We do not claim the intertemporal model itself is novel; the contribution is the connection to reflection dynamics and the measurement instrument.
+\paragraph{What this paper is not.} The model is not a game between strategic ``today'' and ``yesterday'' selves: there is no strategic opponent, and the solution concept is steady-state analysis, not SPNE/PBE. It is a habit-formation / rational-addiction variant in the spirit of Becker and Murphy \cite{becker1988rational} and Bernheim and Rangel \cite{bernheim2009beyond}. We do not claim the intertemporal model itself is novel; the contribution is the connection to reflection dynamics and the measurement instrument.
 
 \section{Model}\label{sec:model}
 
@@ -57,6 +58,13 @@ Each self chooses $a_t$ optimally given $s_t$, but its choice changes the $s$ fa
 
 With parameters $R=1.0$, $D=1.2$, $\beta_{\max}=1.0$, $\beta_{\min}=0.1$, $\rho=0.08$, $\mu=0.06$, $T=120$, the system exhibits two stable steady states: $s\to0$ (disciplined trap) and $s\to1$ (indulgent trap), separated by an analytically computable critical point $s^*=0.1852$. Monte Carlo over 200 initial conditions yields 19.5\% vs 80.5\% split, matching the theoretical 18.5\%. Three of four pre-registered propositions pass (bistability, critical separation, path dependence); the fourth (intervention window) fails because in a one-dimensional deterministic system any intervention that moves $s$ across $s^*$ flips the trajectory regardless of timing.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_model_bistability.pdf}
+\caption{State-dependent present bias produces two absorbing traps. (a) Trajectories from initial states just below ($s_0=0.18$) and above ($s_0=0.19$) the critical point $s^*=0.1852$ diverge to $s\to0$ (disciplined) and $s\to1$ (indulgent). (b) The terminal state as a function of $s_0$ is a step at $s^*$, so the long-run outcome is determined by the initial condition (path dependence).}
+\label{fig:model}
+\end{figure}
+
 \subsection{Testable implication}
 
 The model's signature is a \emph{positive feedback loop}: short-sightedness feeds indulgence feeds short-sightedness. Translated to reflection logs: as an agent struggles, its reflections should become progressively less informative (it starts repeating itself), because the state $s$ that generates reflection quality is itself drifting upward. This yields three testable claims:
@@ -70,7 +78,7 @@ The model's signature is a \emph{positive feedback loop}: short-sightedness feed
 
 \subsection{Data}
 
-We use the original Reflexion logs \citep{shinn2023reflexion}: \texttt{alfworld\_runs/root/reflexion\_run\_logs/env\_results\_trial\_\{0..14\}.json}. Each of 134 environments has 15 trials; the \texttt{memory} field contains the agent's own reflection texts, appended after failures. We align trials by environment name into 134 cross-time chains. Success rises from 63\% (trial 0) to 100\% (trial 14): 50 environments fail then escape, 84 succeed immediately.
+We use the original Reflexion logs \cite{shinn2023reflexion} (15 files \texttt{env\_results\_trial\_0.json} through \texttt{\ldots\_14.json}). Each of 134 environments has 15 trials; the \texttt{memory} field contains the agent's own reflection texts, appended after failures. We align trials by environment name into 134 cross-time chains. Success rises from 63\% (trial 0) to 100\% (trial 14): 50 environments fail then escape, 84 succeed immediately.
 
 For the control we use \texttt{base\_run\_logs/env\_results\_trial\_\{0..6\}.json}, same 134 environments and same LLM, but reflections are written and discarded rather than fed to the next trial. Success reaches only 75\% by trial 6 vs 92\% for Reflexion.
 
@@ -85,6 +93,13 @@ A naive keyword-count of ``deep reflection'' terms saturates: 88.8\% of reflecti
 Novelty captures whether a reflection introduces genuinely new content versus paraphrasing earlier ones---the behavioral signature of the state drift in Eq.~\ref{eq:transition}. All three metrics were verified non-saturated before use (novelty: min 0, median 0.19, max 0.76, sd 0.21).
 
 Chain-level quality is the z-score average of the three metrics; $n_\mathrm{fail}$ is the number of failures.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_novelty_traces.pdf}
+\caption{Novelty of real agent reflections. (a) Three representative agents from the Reflexion logs; novelty generally declines across successive reflections. (b) Mean novelty by reflection index, stratified by total number of failures: the more an agent struggles, the faster its reflections lose new information.}
+\label{fig:traces}
+\end{figure}
 
 \subsection{Pre-registration and red lines}
 
@@ -111,6 +126,13 @@ H4 novelty decay & slope$<0$ in $>60\%$ & 19/19 = 100\% & pass \\
 
 H2 failed for a measurement reason: the first reflection's novelty is defined as 1.0 (no prior text to compare), so its quality score lacks the dominant signal component. The full-chain mean novelty has $\rho=-0.948$ with struggle---the strongest single signal---but H2 could only use the first reflection.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig3_quality_vs_struggle.pdf}
+\caption{Chain-level reflection quality (z-score average of length, lexical richness, and novelty) versus number of failures across the 134 Reflexion environments. The pre-registered H3 correlation is $\rho=-0.758$ ($p<10^{-4}$); the red line is a least-squares visual guide (Spearman $\rho$ is reported, not the linear fit).}
+\label{fig:scatter}
+\end{figure}
+
 \subsection{Base-run control: separating mechanism from task difficulty}
 
 \begin{table}[htbp]
@@ -133,6 +155,13 @@ The control yields a nuanced conclusion that we state carefully:
     \item But novelty \emph{decay itself} occurs in both groups (100\% in each): the act of writing increasingly repetitive reflections is driven by task difficulty, not by whether reflections are fed forward.
 \end{itemize}
 Thus the data support ``reflection repetition is a task-difficulty-driven signal whose behavioral impact is amplified by the reflection mechanism,'' not the stronger claim ``novelty decay is caused by endogenous preference drift.'' We explicitly reject the latter interpretation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_base_control.pdf}
+\caption{Base-run control over the common trial 0--6 window. (a) Success by trial: the Reflexion group (reflections fed forward) reaches 82.0\% cumulative success versus 72.0\% for the base group (reflections written but discarded). (b) Magnitude of the novelty--failure correlation is larger when reflection is actually used ($|\rho|=0.962$ vs $0.684$, gap $0.278>0.15$), yet novelty decay itself is present in both groups (see text).}
+\label{fig:control}
+\end{figure}
 
 \subsection{Negative results}
 
@@ -158,7 +187,7 @@ A demo replays Reflexion logs and visualizes the detector firing before agents e
 
 \paragraph{Confounds.} The 134 environments share one LLM; differences come from task difficulty, not individual $s_0$. The base-run control partially addresses this but cannot fully pair environmental noise. The novelty--struggle correlation may partly reflect ``hard task $\to$ more failures $\to$ more repetitive reflections.'' We therefore label all findings exploratory.
 
-\paragraph{Relation to prior work.} State-dependent discounting is the habit-formation / rational-addiction structure of \citet{becker1988rational} and \citet{bernheim2009beyond}; our addition is the reflection-log application and the novelty instrument. Agent-reflection work (Reflexion, DORA, SAMULE, Agent-R, Memento) treats early stopping as a prompt/data problem; we offer a dynamical-systems reading. We do not claim a new game-theoretic result.
+\paragraph{Relation to prior work.} State-dependent discounting is the habit-formation / rational-addiction structure of Becker and Murphy \cite{becker1988rational} and Bernheim and Rangel \cite{bernheim2009beyond}; our addition is the reflection-log application and the novelty instrument. Agent-reflection work (Reflexion, DORA, SAMULE, Agent-R, Memento) treats early stopping as a prompt/data problem; we offer a dynamical-systems reading. We do not claim a new game-theoretic result.
 
 \paragraph{Practical use.} Independent of the model, novelty is a usable operational signal: a falling novelty slope means ``this agent has stopped saying new things,'' which is actionable (trigger a different strategy, inject new information, or stop spending tokens on reflection). This is the most immediately deployable output of the work.
 

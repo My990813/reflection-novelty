@@ -3,3 +3,8 @@ __pycache__/
 data_cache
 .pytest_cache/
 .DS_Store
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
