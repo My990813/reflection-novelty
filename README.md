@@ -9,6 +9,9 @@ A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent
 | Path | Contents |
 |---|---|
 | `paper/main.tex` | arXiv-format working paper (LaTeX) |
+| `paper/main.pdf` | Compiled PDF (7 pages, four figures included) |
+| `paper/figures/` | Four publication figures (vector PDF + 300-dpi PNG) |
+| `paper/generate_figures.py` | Reproduce all figures from the raw logs |
 | `novelty_detector/` | Reusable Python package + unit tests |
 | `demo/demo.py` | Runnable demo on real Reflexion logs (no LLM/API key needed) |
 | `experiments/` | Pre-registered experiment scripts and documents |
@@ -22,6 +25,10 @@ python3 -m novelty_detector.test_detector
 
 # Demo on real logs (needs data_cache; see experiments/README.md)
 python3 demo/demo.py
+
+# Regenerate paper figures (needs data_cache) and compile the PDF
+python3 paper/generate_figures.py
+cd paper && pdflatex main.tex && pdflatex main.tex
 ```
 
 Use the detector in your own agent framework:
