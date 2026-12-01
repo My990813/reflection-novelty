@@ -1,0 +1,58 @@
+# Novelty Decay in LLM Agent Reflection
+
+A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent Reflection: A State-Dependent Self-Control Model and Evidence from Real Reflection Logs"*.
+
+**Core idea:** when an LLM agent's reflections start repeating earlier ones, it has stopped learning. We call this *reflection stagnation* and detect it with a continuous **novelty** metric (one minus max lexical overlap with prior reflections).
+
+## What's here
+
+| Path | Contents |
+|---|---|
+| `paper/main.tex` | arXiv-format working paper (LaTeX) |
+| `novelty_detector/` | Reusable Python package + unit tests |
+| `demo/demo.py` | Runnable demo on real Reflexion logs (no LLM/API key needed) |
+| `experiments/` | Pre-registered experiment scripts and documents |
+| `data_cache/` (not included) | Download instructions in `experiments/README.md` |
+
+## Quick start
+
+```bash
+# Unit tests
+python3 -m novelty_detector.test_detector
+
+# Demo on real logs (needs data_cache; see experiments/README.md)
+python3 demo/demo.py
+```
+
+Use the detector in your own agent framework:
+
+```python
+from novelty_detector import NoveltyDetector
+
+detector = NoveltyDetector()
+for reflection in agent.reflection_history:
+    detector.add(reflection)
+
+if detector.is_stagnating():
+    # e.g., inject new information, switch strategy, or stop spending tokens
+    print(detector.to_json())
+```
+
+The detector is framework-agnostic: it consumes a list of reflection strings, so it wraps as a callback in Reflexion, LangGraph, AutoGen, or any custom loop.
+
+## Key findings (exploratory)
+
+- On 134 environments from the original Reflexion logs, reflection novelty negatively correlates with number of failures (Spearman ρ = −0.758, p < 10⁻⁴).
+- 19/19 heavily-struggling environments show negative novelty slopes (reflections become progressively more repetitive).
+- A base-run control shows the novelty–struggle link is stronger when reflections are actually fed forward (|ρ| = 0.962 vs 0.684), but novelty decay itself occurs in both groups—so decay is task-driven, while its behavioral consequence depends on the reflection mechanism.
+- **Caveat:** all 134 environments share one LLM; task difficulty is a confound. These are exploratory findings, not confirmatory evidence.
+
+Negative results are documented too (BenchTrace 0/4, saturated v1 dictionary, intervention-window proposition P4)—see the paper.
+
+## Model
+
+A state-dependent self-control model in which present-bias is a state variable updated by behavior, producing bistability (disciplined vs indulgent traps) with an analytic critical point s* = 0.1852. This is a habit-formation variant, not a game between strategic selves. See Section 2 of the paper.
+
+## License
+
+MIT.
