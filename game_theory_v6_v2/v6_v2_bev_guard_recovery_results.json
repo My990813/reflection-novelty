@@ -1,0 +1,78 @@
+{
+  "protocol": "agent_reflection_game_v6_v2_BEV_GUARD_PROTOCOL.md",
+  "evidence_type": "method feasibility / parameter recovery, NOT empirical finding",
+  "seed": 20261202,
+  "delta_true": 0.5,
+  "n_runs": 1200,
+  "bevguard_path": "/Users/limengyan/WorkBuddy/2026-09-26-14-43-04/agent-bev-guard",
+  "recovery": {
+    "tau_low": -0.16666666666666669,
+    "tau_low_ci": [
+      -0.43333333333333335,
+      0.13333333333333336
+    ],
+    "tau_high": -0.060245198661530275,
+    "tau_high_ci": [
+      -0.11350666422967692,
+      -0.005114778702584161
+    ],
+    "n_low_z1": 15,
+    "n_low_z0": 30,
+    "n_high_z1": 424,
+    "n_high_z0": 671,
+    "r_rate_low_z1": 0.3333333333333333,
+    "r_rate_low_z0": 0.5,
+    "r_rate_high_z1": 0.27358490566037735,
+    "r_rate_high_z0": 0.33383010432190763,
+    "appendix_delta_k_low_diff": 0.009078947368421051,
+    "appendix_delta_k_low_ci": [
+      -0.005065789473684221,
+      0.02197697368421051
+    ],
+    "appendix_delta_k_high_diff": -0.0011134199470478178,
+    "appendix_delta_k_high_ci": [
+      -0.0038001969523365643,
+      0.0016669458308249002
+    ],
+    "violation_rate": 0.31666666666666665,
+    "low_share": 0.049166666666666664
+  },
+  "placebo": {
+    "tau_low": 0.038095238095238126,
+    "tau_low_ci": [
+      -0.23809523809523808,
+      0.2952380952380952
+    ],
+    "tau_high": -0.04385964912280699,
+    "tau_high_ci": [
+      -0.1002640200008621,
+      0.013606908343750501
+    ],
+    "n_low_z1": 21,
+    "n_low_z0": 35,
+    "n_high_z1": 418,
+    "n_high_z0": 666,
+    "r_rate_low_z1": 0.5238095238095238,
+    "r_rate_low_z0": 0.4857142857142857,
+    "r_rate_high_z1": 0.2894736842105263,
+    "r_rate_high_z0": 0.3333333333333333,
+    "appendix_delta_k_low_diff": 0.0035897435897435798,
+    "appendix_delta_k_low_ci": [
+      -0.008247863247863262,
+      0.015213675213675195
+    ],
+    "appendix_delta_k_high_diff": -0.0006020404783199148,
+    "appendix_delta_k_high_ci": [
+      -0.0033493408195037918,
+      0.0023161167975090267
+    ],
+    "violation_rate": 0.3258333333333333,
+    "low_share": 0.059166666666666666
+  },
+  "criteria": {
+    "C1_direction": false,
+    "C2_placebo_null": true,
+    "C3_magnitude": true,
+    "C4_high_control": true
+  }
+}
