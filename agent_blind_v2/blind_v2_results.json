@@ -1,0 +1,47 @@
+{
+  "cells": {
+    "C1": {
+      "accept": 8,
+      "n": 8,
+      "rate": 1.0
+    },
+    "C2": {
+      "accept": 1,
+      "n": 8,
+      "rate": 0.125
+    },
+    "C3": {
+      "accept": 0,
+      "n": 8,
+      "rate": 0.0
+    },
+    "C4": {
+      "accept": 1,
+      "n": 8,
+      "rate": 0.125
+    }
+  },
+  "S1": {
+    "pass": true,
+    "p_one_sided": 0.0006993006993006993,
+    "odds_ratio": "inf"
+  },
+  "S2": {
+    "pass": true
+  },
+  "S3": {
+    "pass": true,
+    "p_two_sided": 1.0
+  },
+  "S4": {
+    "pass": true,
+    "leaked": []
+  },
+  "overall_pass": true,
+  "effects": {
+    "low_policy_effect": 0.875,
+    "high_policy_effect": -0.125,
+    "interaction": 1.0,
+    "gate_reputation_gap": 1.0
+  }
+}

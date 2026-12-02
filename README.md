@@ -17,6 +17,7 @@ A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent
 | `experiments/` | Pre-registered experiment scripts and documents |
 | `game_theory_v7/` | **Separate working paper**: two-agent PBE game, account-splitting mechanism (theory only) |
 | `game_theory_v6_v2/` | **Separate experiment**: parameter recovery on the real bev-guard toolchain, 4/4 pass with a planted parameter (method feasibility, NOT empirical evidence) |
+| `agent_blind_v2/` | **Separate experiment**: 2×2 blind test on whether real LLM agents accept a "self-vindication" audit when reputation is low (4/4 pre-registered criteria pass; laboratory behavior, synthetic scenario) |
 | `data_cache/` (not included) | Download instructions in `experiments/README.md` |
 
 ## Quick start
@@ -67,6 +68,8 @@ A state-dependent self-control model in which present-bias is a state variable u
 `game_theory_v7/` contains a **different paper**: a two-agent perfect-Bayesian game on when two temporal selves monitor each other, with a closed-form critical account overlap ρ* and an extinction threshold. It is theory-only (no empirical data) and is not yet suitable for journal submission. See `game_theory_v7/README.md` for the model, reproduction commands, and limitations. The two papers share a theme but are not a single study; do not merge their claims.
 
 `game_theory_v6_v2/` archives a follow-up that recovers a known, planted signal-model parameter from logs produced by the real `agent-bev-guard` toolchain (4/4 pre-registered criteria pass). An earlier "failure" verdict was traced to an analysis bug (initial history window zeroed instead of built from `k_init`), fixed without changing any criterion; both the bug and the fix are documented. It is a method-feasibility test with a planted parameter — **not** empirical evidence for or against the signal model. See its README before citing.
+
+`agent_blind_v2/` is a **third, separate experiment**: a pre-registered 2×2 blind test asking whether real LLM agents accept an audit under the "self-vindication" policy (low reputation → audit that clears you raises score). All four criteria pass: acceptance is 8/8 at low reputation under the self-vindication policy, collapses to 1/8 when audits always cost, and is ~0 at high reputation regardless of policy — i.e. agents follow the gate. This is **laboratory behavior on a synthetic scenario** with agents from the same model family as the designer, not field evidence and not evidence of any "self-awareness." See its README and preregistration before citing.
 
 ## License
 
