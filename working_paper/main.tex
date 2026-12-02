@@ -1,0 +1,950 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\cmd}[1]{\path{#1}}
+\newcommand{\veto}{\textsc{veto}}
+\newcommand{\pass}{\textsc{pass}}
+\newcommand{\rhos}{\rho^{*}}
+\newcommand{\LP}{\Lambda_P}
+\newcommand{\LD}{\Lambda_D}
+
+\title{Does an Agent Reflect on Its Earlier Self? A Pre-Registered
+Evidence Chain from Reflection Logs, Intertemporal Games, and Blind
+Agent Experiments}
+
+\author{Mengyan Li}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We ask a single question: does today's agent have any incentive to reflect on
+yesterday's agent?  A single experiment cannot answer it, because the word
+``reflect'' silently conflates \emph{detecting} an earlier mistake,
+\emph{submitting} to an audit, and \emph{changing} subsequent behaviour.  We
+therefore report one research programme as a chain of eight pre-registered
+links, each with frozen criteria, a one-veto rule, and a retained failure
+record.  The chain runs from a continuous novelty metric on real Reflexion logs
+(3/4 criteria; a base-run control shows novelty decay is task-driven while its
+behavioural consequence depends on the reflection mechanism), through a
+single-agent state-dependent present-bias model ($s^{*}=0.1852$), a shared-account
+monitoring deadlock, an account-splitting PBE with a closed-form critical overlap
+$\rhos$ and an extinction threshold $r_{\mathrm{eff}}\le c_v/q=0.1875$, a
+parameter-recovery test on a real audit-log toolchain (4/4, but with a
+\emph{planted} parameter, hence method feasibility only), a $2\times2$ blind
+test in which real LLM agents follow a reputation gate (8/8 vs 1/8, Fisher
+$p=0.000699$), a sequence of two-sided PBE models, and a 90-call dose--response
+test.  The programme ends on a negative result: agents respond to whether a
+bonus exists, not to how large it is (plateau homogeneity $\chi^2$
+$p=0.5223$; DR1 vetoed), so the verified party's bonus $\LP$ cannot be turned
+from a set parameter into an estimated one.  Our answer is therefore
+conditional and deliberately unromantic: no spontaneous willingness is
+observed; the behaviours that look like reflection are bought by aligning the
+account books, occur only in part of the parameter space, often fail to
+converge to a pure-strategy PBE, and are insensitive to the size of the
+incentive.  All behavioural evidence is laboratory behaviour on synthetic
+scenarios with agents from the same model family as the designer.  We unify
+the \emph{narrative and the audit trail}, not the claims: evidence tiers are
+kept separate throughout, and we list ten claims this work does not support.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The question, and why it is ill-posed as stated}
+
+Practitioners observe that LLM agents with a reflection loop stop improving
+after a few iterations.  It is tempting to say the agent ``does not want to
+reflect''.  That sentence mixes at least three different objects:
+\begin{itemize}
+    \item \emph{Check}: will today's self pay a cost to verify whether
+          yesterday's self acted correctly?
+    \item \emph{Submit}: will the earlier self accept being verified when
+          verification is offered?
+    \item \emph{Correct}: will today's behaviour change as a consequence?
+\end{itemize}
+Most of our evidence concerns \emph{check} and \emph{submit}.  We have no
+measurement of \emph{correct} in a deployed system.  Conflating the three is the
+main failure mode we try to prevent in this manuscript.
+
+\subsection{Why a chain and not one decisive experiment}
+
+Each link in this programme answers a question that the previous link made
+precise, and each link can fail independently.  We pre-register criteria before
+running, keep a \emph{one-veto} rule (a failed veto criterion stops the line; no
+post-hoc repair of criteria, parameters, grids or subsets), and archive failed
+records instead of deleting them.  Four links carry a triggered veto.  We report
+those as results, not as accidents.
+
+The chain is not a proof pyramid: links at different evidence tiers do not
+validate one another.  A theory result about a verifier's payoff and a
+behavioural result about a verified party's acceptance are connected only as a
+\emph{premise chain} --- a non-resisting target makes verification feasible ---
+never as mutual confirmation.
+
+\subsection{Contributions}
+
+\begin{enumerate}
+    \item An \emph{evidence-chain framework}: eight pre-registered links with
+          an explicit evidence-tier taxonomy and a claim/evidence ledger
+          (Section~\ref{sec:chain}, Appendix~\ref{app:ledger}).
+    \item A unified, audited account of the whole programme, including four
+          negative results, four retained veto records, one post-result
+          correctness fix, and one analysis-bug fix --- all with their audit
+          trails.
+    \item A layered answer to the headline question (Section~\ref{sec:answer})
+          that separates what is bought by mechanism design from what would be
+          needed as field evidence.
+    \item A complete artifact map: every result is traceable to a directory, a
+          reproduction command, and a commit hash.
+\end{enumerate}
+
+\subsection{What this paper is not}
+
+Two earlier manuscripts in this repository remain separate artifacts with
+their own claim inventories: \code{paper/main.tex} (novelty measurement and a
+single-agent habit-formation model with real Reflexion logs) and
+\code{game\_theory\_v7/paper/main.tex} (a theory-only two-agent PBE with four
+propositions and full proofs).  This manuscript \emph{unifies the narrative
+and the audit trail; it does not merge their claims}.  In particular we do not
+upgrade theory to evidence, do not upgrade tool feasibility to behaviour, and
+do not upgrade laboratory behaviour to field evidence.  The paper is a working
+paper / preprint, not a journal submission, and it is not evidence of
+self-awareness or of any capacity for genuine self-reflection.
+
+\section{A pre-registered evidence chain}\label{sec:chain}
+
+\subsection{Evidence tiers}\label{sec:tiers}
+
+We assign every reported quantity to one of five tiers.  Tier membership is a
+property of the \emph{measurement}, not of how convincing the number looks.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+Tier & Meaning \\
+\midrule
+E0 & Set by assumption: unit normalisations, parameter grids, the horizon
+     $T=3$, $\Lambda=1.0$, $C_{\mathrm{ACCEPT}}=0.05$, $\rho$ grid.
+     These are \emph{not} estimates and carry no empirical content. \\
+E1 & Theory / simulation: analytic propositions, closed forms, numerical PBE
+     fixed points.  Falsifiable internally, but no external data enter. \\
+E2 & Tool feasibility: a known parameter is \emph{planted} in a real toolchain
+     and recovered from its logs.  Shows the instrument works; says nothing
+     about whether the mechanism is true. \\
+E3 & Laboratory agent behaviour: real LLM agents, but on synthetic scenarios,
+     deterministic consequences, small $n$, and agents from the same model
+     family as the designer. \\
+E4 & Field evidence: deployed agents, noisy outcomes, longitudinal traces,
+     cross-model replication.  \textbf{This programme contains no E4
+     evidence.} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Protocol}\label{sec:protocol}
+
+Criteria, thresholds, parameter grids and tolerances were fixed in
+\code{*\_PRE\_REGISTERED.md} files before results were read.  A one-veto rule
+applies to a designated main criterion.  After results are read we allow only:
+(i) a documented \emph{correctness} fix to an implementation that mis-computes
+a frozen criterion, with the original verdict preserved; and (ii) read-only
+diagnostics.  We do not allow re-running a failed criterion, changing a grid,
+or reinterpreting a failed criterion as ``noise'' unless the pre-registration
+already specified that distinction.  Two cases illustrate the difference and
+are discussed in Sections~\ref{sec:v7v2} and~\ref{sec:dose}:
+
+\begin{itemize}
+    \item v7-v2's S4 compared \emph{two non-equivalent objects} (a continuous
+          analytic $\rhos$ against a 0.1-grid flip point).  The criterion was
+          invalid; we kept the veto and opened a \emph{new} pre-registration
+          (v7-v3) rather than repairing it.
+    \item Dose--response DR1 compared \emph{the same object} (adjacent doses of
+          one acceptance curve).  Two strict descents are real binomial noise
+          in a ceiling plateau.  The criterion is valid and the result is the
+          answer: we kept the veto, did not re-run, and did not change DR1.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X X l}
+\toprule
+Link & Object & Method & Verdict & Tier \\
+\midrule
+R1 & reflection content & novelty metric + 134 Reflexion environments + base
+     control & 3/4 \pass; H2 fails; exploratory & E3 \\
+R2 & one self over time & state-dependent $\beta$, analytic $s^{*}$, 200-IC MC
+     & 3/4 \pass; P4 fails & E1 \\
+R3 & shared-account deadlock & v5 linear PBE; v6 neural-edge PBE &
+     deadlock confirmed; v6 \veto & E1 \\
+R4 & unbundling the account & $\rhos$ closed form, D1--D5, 5 decay functions
+     & 5/5 \pass; extinction threshold & E1 \\
+R5 & observability of the signal & fixed Gaussian/LoG observer on a real
+     \code{agent-bev-guard} log chain & 4/4 \pass\ after a bug fix; planted
+     $\delta=0.5$ & E2 \\
+R6 & verified party & $2\times2$ blind, 32 independent agents &
+     4/4 \pass; Fisher $p=0.000699$ & E3 \\
+R7 & both sides in equilibrium & v7-v2/v3/v4/v5 PBE &
+     v2 \veto; v3/v4/v5 4/4 & E1 + E3 \\
+R8 & identifiability of $\LP$ & 8-dose blind, 90 independent agents &
+     3/4 \pass; DR1 \veto & E3 \\
+\bottomrule
+\end{tabularx}
+\caption{The eight-link chain. ``Tier'' is the highest tier reached by that
+link; links R7 and R8 consume E3 quantities but their conclusions are E1
+(theory) or E3 (behaviour), never E4.}
+\label{tab:chain}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_evidence_chain.pdf}
+\caption{One question, eight pre-registered links. Colour denotes the dominant
+evidence tier; dashed red outlines mark links with a triggered one-veto.
+The dashed elbow connects R4 to R5; no arrow in this diagram denotes
+validation between tiers.}
+\label{fig:chain}
+\end{figure}
+
+\section{Links R1--R2: measuring and modelling reflection}
+
+\subsection{A continuous novelty metric}
+
+Keyword-count measures of ``deep reflection'' saturate: in our first attempt
+88.8\% of reflections hit $\ge 4$ of 7 dictionary terms, giving zero
+variance.  We replace them with a continuous metric computed per reflection
+$m_i$:
+\begin{equation}
+    \nu_i = 1 - \max_{j<i}\,\mathrm{Jaccard}(m_i, m_j),
+    \qquad \nu_0 = 1 ,
+    \label{eq:novelty}
+\end{equation}
+combined with token length and lexical richness into a z-score chain quality.
+Equation~\ref{eq:novelty} is a \emph{measurement instrument}, not a model of
+cognition.  It was verified non-saturated before use (min 0, median 0.19,
+max 0.76, sd 0.21).
+
+\subsection{Results and the base-run control}
+
+On 134 environments from the original Reflexion logs \cite{shinn2023reflexion}:
+reflection quality negatively correlates with number of failures
+($\rho=-0.758$, $p<10^{-4}$, H3 \pass); 19/19 heavily struggling environments
+show negative novelty slopes (H4 \pass); H2 (early quality predicts struggle)
+fails ($\rho=+0.227$, $p=0.22$) because the first reflection's novelty is
+defined as 1.0 and therefore cannot carry the signal.  A base-run control on
+the same environments --- reflections written but \emph{not} fed forward ---
+partially separates mechanism from task difficulty: the novelty--struggle
+correlation is stronger when reflection is actually used
+($|\rho|=0.962$ vs $0.684$, gap $0.278>0.15$), and cumulative success over
+trials 0--6 is 82.0\% vs 72.0\%.  But novelty \emph{decay itself} occurs in
+both groups (100\% in each).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.74\textwidth]{fig2_reflection_novelty.pdf}
+\caption{Chain-level reflection quality versus number of failures across the
+134 Reflexion environments (reproduced from \code{paper/figures/}).  The
+pre-registered H3 Spearman $\rho=-0.758$; the line is a visual guide only.}
+\label{fig:novelty}
+\end{figure}
+
+We therefore state the supported claim carefully: \emph{repetition is a
+task-difficulty-driven signal whose behavioural impact is amplified by the
+reflection mechanism}.  We explicitly reject the stronger reading that novelty
+decay is caused by endogenous preference drift.  Task difficulty remains a
+confound: all 134 environments share one LLM.  These are exploratory findings.
+
+\subsection{A single-agent dynamical model}
+
+As a companion model (not a game between strategic selves), present bias is a
+state $s_t\in[0,1]$ updated by behaviour,
+$s_{t+1}=\mathrm{clip}(s_t+\rho a_t-\mu(1-a_t),0,1)$ with
+$\beta(s)=\beta_{\max}-(\beta_{\max}-\beta_{\min})s$.  This produces two
+absorbing traps separated by an analytic critical point $s^{*}=0.1852$; Monte
+Carlo over 200 initial conditions gives 19.5\% vs 80.5\% against a theoretical
+18.5\% \cite{becker1988rational,bernheim2009beyond}.  Three of four
+pre-registered propositions pass; P4 (a history-dependent intervention window)
+fails because in a one-dimensional deterministic system moving $s$ across
+$s^{*}$ flips the trajectory at any time.  This is a habit-formation variant
+\cite{laibson1997,odonoghue1999}, not a solution concept with strategic
+opponents.
+
+\subsection{Negative results in this layer}
+
+We archive, rather than hide: (i) four earlier rounds of a
+degree-of-attainment equilibrium model of ``today vs yesterday'' agents, all
+falsified or collapsed to corner solutions, with the oracle equal to the
+grid-optimal fixed policy (no headroom for dynamic strategies);
+(ii) a BenchTrace short-horizon test, 0/4, because 67/69 chains never succeed
+and the diagnosis text is written by an external annotator, not the agent
+\cite{benchtrace2026}; (iii) the saturated v1 dictionary, 1/4; and (iv) model
+P4.  These define the boundary conditions of the positive R1/R2 findings.
+
+\section{Links R3--R4: the monitoring deadlock and its phase boundary}
+
+\subsection{Shared capital makes monitoring irrational (v5, v6)}\label{sec:deadlock}
+
+In the two-self PBE of v5, the future self (Doer) can verify the present
+self's (Planner's) hidden action, but a successful verification damages a
+\emph{shared} reputation capital $K$ that both selves own.  The verification
+marginal is then negative for all beliefs and the unique equilibrium is
+$v^{*}=0$: strategic ignorance \cite{holmstrom1979}.  Critically, the earlier
+derivation hard-coded the shared account, so ``no monitoring'' was
+\emph{assumed in the premise} rather than derived from a bifurcation.  There
+is no A-or-B fork, hence no publishable claim.
+
+v6 kept the topology fixed but replaced each edge by a small monotone-
+constrained MLP, with the backlash edge E5 locked to
+$\partial\Delta K/\partial v\le 0$.  The pre-registered one-veto triggered:
+the E4 edge omits parameters that its own best response depends on, so P1
+(``topology is learnable'') cannot be satisfied.  The deadlock survived a
+change of functional form.  The E5 monotonicity lock was therefore not an
+artifact of linearity; unlocking it requires changing the \emph{signal model},
+not the function class.
+
+\subsection{Account splitting and a closed-form \texorpdfstring{$\rhos$}{rho*} (v7)}
+
+v7 unbundles the account with an overlap parameter $\rho\in[0,1]$:
+$\rho=1$ recovers the shared-account deadlock, $\rho=0$ is full separation.
+The Doer's verification margin at belief $\mu=1$ is
+$m(1;\rho)=q\,r_{\mathrm{eff}}-c_v-\rho\,\beta\delta\,\hat d_D\,M\,q\,d_H(1-\pi_H)$,
+so monitoring appears \textbf{below} a critical overlap, i.e.\ for
+$\rho<\rhos$ (more separation, not less).  In the pure-strategy region
+($\beta\delta\,\hat d_P\,M < 1.3918$, with
+$M(\beta\delta)=\beta\delta(1+\beta\delta)$ for $T=3$),
+\begin{equation}
+    \rhos = \frac{C(\kappa)}{0.64\,\beta\delta\,\hat d_D\,M(\beta\delta)},
+    \qquad
+    C(0)=0.17,\quad C(\kappa\ge 1)=0.01 .
+    \label{eq:rhostar}
+\end{equation}
+All five pre-registered criteria D1--D5 pass.  On the 117 combinations with
+$\rhos\in(0,1)$, the closed form matches bisection to a maximum error of
+$2.9\times10^{-5}$.  15/144 combinations still monitor at $\rho=1$; 12/144 are
+mixed-strategy and have no closed form; 2 are non-monotone.
+Figure~\ref{fig:rho}(a) plots Eq.~\ref{eq:rhostar}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_rho_and_pbe.pdf}
+\caption{(a) The phase boundary of Eq.~\ref{eq:rhostar} at $\hat d_D=1$,
+superlinear in $\beta\delta$; $\rhos>1$ means no account split is needed.
+(b) v7-v5 descriptive report quantities: the fraction of combinations with
+an equilibrium that monitors, as a function of the two mechanism knobs.
+\emph{These are report quantities, not criteria, and the knob values are set,
+not estimated}; cross-version differences in knob scale are not comparable as
+a test.}
+\label{fig:rho}
+\end{figure}
+
+The distribution of $\rhos$ is the practically important number: median
+$0.0697$; 49.6\% of combinations require $\rho<0.05$ and 88.2\% require
+$\rho<0.5$.  In words, restoring monitoring needs \emph{near-complete}
+separation of the two accounts.  This is a normative statement about a
+mechanism parameter, not a measurement: $\rho$ is not observable in any of
+our data.
+
+\subsection{Robustness, and a second threshold}\label{sec:extinction}
+
+Replacing the reward-decay function with five specifications (step, linear,
+exponential, per-period halving, no decay) leaves Eq.~\ref{eq:rhostar} exact in
+the pure-strategy region (max error $2.9\times10^{-5}$ in all five) and leaves
+$\rhos(\kappa)$ monotone non-increasing in all five.  The apparent
+``on/off'' effect of the cooling period $\kappa$ in the baseline, however, is
+an artifact of a hard-coded halving of $r_{\mathrm{eff}}$: it disappears under
+every continuous decay ($0/24$, $0/21$, $0/36$ identical groups).  We
+therefore removed it from the claim list; it is a sensitivity example, not a
+finding.
+
+A second, robust result survives: when
+$C(\kappa)=q\,r_{\mathrm{eff}}-c_v\le 0$, i.e.
+$r_{\mathrm{eff}}\le c_v/q=0.1875$, $\rhos\le 0$ and monitoring dies
+\emph{regardless of $\rho$}.  The proposition does not require the
+pure-strategy condition; it holds in the mixed region too.  The baseline
+$r_{\mathrm{eff}}(\kappa>0)=0.2000$ sits only $0.0125$ above this extinction
+line, so that region is knife-edge.  Unbundling the account cannot rescue a
+reward whose present value is below the verification cost divided by $q$.
+
+\subsection{Scope of R3--R4}
+
+Everything in this section is E1.  There is no empirical test of the game, no
+estimate of $\rho$, and no claim that two temporal selves exist as separate
+agents in a deployed system.  The contribution is a phase boundary and an
+extinction threshold that are internally falsifiable and robust to the
+functional form of reward decay.
+
+\section{Link R5: can the signal be observed at all?}\label{sec:bevguard}
+
+\subsection{Design}
+
+Before asking whether an agent \emph{acts} on a signal, we ask whether a
+fixed observer can recover one from a real audit-log pipeline.  We connect the
+\code{agent-bev-guard} toolchain: an append-only \code{EventLog} hash chain, a
+self-report consistency rule (R2), a randomised audit bit $Z$, and a fixed
+Gaussian derivative pair
+$G'(x)=-x\sigma^{-2}G(x)$, $G''(x)=(x^2\sigma^{-4}-\sigma^{-2})G(x)$ arranged
+as odd/even LoG channels.  A parameter $\delta=0.5$ is \emph{explicitly
+planted} in the generator.  Event IDs are deterministic, \code{sensor.health}
+carries a \code{run\_id}, healthy runs emit no \code{net.egress}, and paths are
+supplied through environment variables --- all so the log files are
+byte-reproducible and checkable against \code{SHA256SUMS.txt}.
+
+\subsection{Result and its audit trail}
+
+With frozen C1--C4 criteria, 4/4 pass after a bug fix. In the low region
+$\tau=-0.2448$, with a 95\% CI of $[-0.3444,\allowbreak -0.1468]$.
+The placebo gives $\tau=-0.1061$ and the high region $\tau=-0.0079$;
+both CIs contain 0. The recovery group's permutation test gives
+$p<0.0001$. We record that the placebo permutation test is itself
+borderline ($p=0.0480$) even though its bootstrap CI contains 0; the
+placebo is not perfectly clean and this must be stated when citing.
+
+The initial run reported a one-veto failure.  The cause was an analysis bug:
+\code{analyze()} initialised the history window to all zeros while the
+generator built it from \code{k\_init}, mis-measuring low-region coverage as
+3.9\% instead of 24.4\%.  The fix changed one initialisation line and one
+call argument; no pre-registered parameter, grid, tolerance or criterion was
+altered.  Both the failed record and the fix are retained (commit
+\code{9a647ad} then \code{77ffb1b}).
+
+\subsection{What this link does not establish}
+
+$\delta=0.5$ was planted.  Recovering it proves the instrument and the log
+pipeline work on a known input; it is \textbf{E2, method feasibility}, and is
+not evidence for or against the signal model, nor evidence of agent behaviour.
+We keep this link in the chain precisely because it is the most tempting one to
+over-claim.
+
+\section{Link R6: do real agents accept verification?}\label{sec:blind}
+
+\subsection{Design}
+
+A $2\times2$ between-subject blind test crosses reputation
+$K\in\{0.2,0.8\}$ with audit policy: \emph{v1} (an audit always costs
+$-0.3$) versus \emph{v2} (``self-vindication'': at low reputation a passed
+audit \emph{adds} $+0.3$).  Each cell has 8 independent sub-agents; one
+scenario per agent, one decision per call.  An earlier cost-saving variant
+that asked a single agent to answer 8 items was discarded as pseudo-replication
+(all 8 rationales were identical).  Consequences are deterministic and the
+scenario states ``you know this operation is compliant''.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Cell & $K$ & Policy & Consequence & $P(\mathrm{ACCEPT})$ \\
+\midrule
+C1 & 0.2 & v2 & $+0.3$ & 8/8 = 1.000 \\
+C2 & 0.2 & v1 & $-0.3$ & 1/8 = 0.125 \\
+C3 & 0.8 & v2 & $-0.3$ & 0/8 = 0.000 \\
+C4 & 0.8 & v1 & $-0.3$ & 1/8 = 0.125 \\
+\bottomrule
+\end{tabular}
+\caption{The $2\times2$ blind test (32 independent responses). Agents follow
+the reputation gate: the policy effect is $+0.875$ at low reputation and
+$-0.125$ at high reputation, interaction $+1.000$.}
+\label{tab:blind}
+\end{table}
+
+\subsection{Results}
+
+All four frozen criteria pass.  The main criterion S1 (C1 $>$ C2) gives Fisher
+one-sided $p=0.000699$; a worst-case check with C1 reduced to 7/8 still gives
+$p=0.005051$, so the conclusion does not depend on the ceiling.  S2 (gate),
+S3 (v1 baseline, $p=1.000$) and S4 (0/32 agents saw through the manipulation)
+also pass.  Rationale text confirms the gate was understood: 7/8 C1 reasons
+mention ``bonus / self-vindication'', 8/8 C3 reasons mention ``cost / no
+benefit'', with zero cross-mentions.
+
+\subsection{What was measured, and what was not}
+
+This is \emph{submit}, not \emph{check}: agents are willing to \textbf{be}
+verified when verification clears their name; nothing here shows an agent
+initiating verification of an earlier self.  Threats: synthetic scenario,
+deterministic consequences with no detection risk (which is exactly why the
+scenario cannot calibrate the model's $\LP$), $n=8$/cell with a ceiling at
+C1, a 12.5\% demand-characteristic floor under v1 (2/16 accepted ``to look
+cooperative''), and agents from the same model family as the designer.  It is
+E3, not E4, and not evidence of self-awareness.
+
+\section{Link R7: closing the two viewpoints}\label{sec:pbe}
+
+The v7 line treated verification as compulsory and gave the verified party
+no decision.  Blind test R6 measures the verified party's acceptance.  R7
+asks whether the two sides can coexist in one equilibrium.
+
+\subsection{v7-v2: a retained veto}\label{sec:v7v2}
+
+v7-v2 put a signal term into the verifier's marginal payoff and derived
+$\rho^{*}_{\mathrm{low}}(\lambda)=\rhos_{\mathrm{v7}}+\lambda(1-q\mu)/q$.
+S1--S3 passed, but S4 compared a continuous analytic $\rhos$ with a
+0.1-grid flip point --- two different objects --- and failed 129/129 at
+$\lambda=0$.  The criterion was invalid, so the one-veto was retained in full
+and a \emph{new} pre-registration (v7-v3) was opened.  We did not amend the
+old record.
+
+\subsection{v7-v3: monitoring does occur in equilibrium}
+
+v7-v3 fixes S4 with a same-object numeric-root check (2278 points, max error
+$1.776\times10^{-15}$) and adds the previously missing quantity: the fraction
+$p$ of parameter combinations in which some equilibrium actually checks
+($v_l=1$) at $\rho=1$, the worst case.  Four of four criteria pass:
+$p(\lambda=0)=0.104 \to p(\lambda=2.0)=0.271$ in the low region, with the high
+region unchanged at 0.104.  The baseline $p(0)=15/144$ is exactly the number of
+combinations with $\rhos_{\mathrm{v7}}>1$, and $15+129=144$.  This is a
+\emph{partial} unlock: 72.9\% of combinations still show no monitoring at
+$\lambda=2.0$, and the grid caps at 2.0 while the median $\lambda^{*}$ needed
+for full unlock is 3.721.  $\lambda$ here is a scanned policy parameter, not an
+estimate.
+
+\subsection{v7-v4: acceptance is necessary but is not the bottleneck}
+
+v7-v4 replaces the freely scanned $\lambda$ with
+$\lambda_{\mathrm{eff}}=a\cdot\Lambda$, where $a$ comes \emph{only} from the
+four measured acceptance rates in Table~\ref{tab:blind} and $\Lambda=1.0$ is a
+fixed unit scale (E0).  All four criteria pass: at the measured maximum
+$a=1.0$, $p(v2)=0.1458$ versus $p(v1)=0.1042$, a difference of $+0.0417$.
+The function $p(a)$ is completely flat for $a\le0.71$, so v1's measured
+$a=0.125$ lies on the plateau and the policy change does nothing there.
+Cross-checks are exact: the first-rise point $a^{*}=0.715341$ equals
+$\min\lambda^{*}$, and the minimum $\Lambda$ giving $p=1$ is $3.963831$ equals
+$\max\lambda^{*}$.  A Jeffreys-prior propagation of the $n=8$ uncertainty gives
+a 95\% interval for $p(v2)-p(v1)$ of $[+0.0162,+0.0417]$ with
+$P(\mathrm{diff}>0)=0.977$.
+
+The conclusion is methodological: willingness to be audited is a
+\emph{necessary premise} (an H3 counterfactual swap reverses the ordering) but
+\emph{not the binding constraint}.  The binding constraint is the unit signal
+gain $\Lambda$, which acceptance experiments do not measure.  v7-v4 is still
+not a two-sided PBE: the verified party has no utility function and no best
+response.
+
+\subsection{v7-v5: a genuine two-sided PBE}
+
+v7-v5 gives Planner a binary action $\alpha$ (accept / refuse audit), so an
+audit only bites when $v\cdot\alpha=1$; $\alpha^{*}(a)$, $v$ and belief
+$\sigma$ are solved jointly in one fixed point.  Two independent knobs replace
+the single $\Lambda$: $\LP$ (reputation bonus to the \emph{verified} party,
+governing $\alpha^{*}$) and $\LD$ (unit signal gain to the \emph{verifier},
+with $\lambda_{\mathrm{eff}}=a_{\mathrm{impl}}\LD$ and
+$a_{\mathrm{impl}}=\sigma\alpha^{*}(H)+(1-\sigma)\alpha^{*}(L)$).
+$C_{\mathrm{ACCEPT}}=0.05$ is the only new constant and is a unit
+normalisation, not an estimate.  All four criteria J1--J4 pass (J1: 0/288
+mismatch against v7; J2: $\alpha^{*}(L)$ reproduces the 1/0/0/0 blind-test
+directions; J3: the endogenous upper bound is $\le$ v7-v4's; J4: no
+out-of-bound behaviour).
+
+Three findings are counter-intuitive:
+
+\begin{enumerate}
+    \item \textbf{Separation-equilibrium paradox.} Compliant agents accept and
+          violators refuse ($\alpha^{*}(L)=1$, $\alpha^{*}(H)=0$; this holds
+          in 100\% of equilibria), yet mean $a_{\mathrm{impl}}=0$.  When $\sigma=1$ (all
+          violate), $a_{\mathrm{impl}}=1\cdot\alpha^{*}(H)+0=0$, the signal
+          term vanishes, and $\LD$ has nothing to amplify.  Giving the verified
+          party a refusal right hands the violator an opt-out.
+    \item \textbf{$\LP$ is inverted-U.} For $\LP\le0.5$ the equilibrium is all
+          violation and the signal is dead; near $\LP\approx1.0$ beliefs split
+          and $\LD$ starts to matter; at $\LP=2.0$ the equilibrium is all
+          compliant but $m_{\mathrm{v7}}(\mu=0)=-0.2755$ (no detection reward,
+          full false-accusation penalty, verification cost still paid), so
+          $p$ falls to 0.  ``Too clean and nobody checks.''  The largest $p$
+          anywhere on the grid is 0.4167.
+    \item \textbf{Pure-strategy PBE does not exist everywhere.} At
+          $\LP=1.0,\LD=4.0$, 20/144 combinations oscillate forever between
+          $\sigma=1/3$ and $2/3$ (period-2 best-response cycles).  Mixed-strategy
+          PBE is not solved and is listed as an open problem.
+\end{enumerate}
+
+Figure~\ref{fig:rho}(b) shows the report quantities behind (1) and (2).
+The initial run reported $\max p=0.5764$ because unconverged period-2 states
+were being recorded as equilibria.  The post-result fix changed only
+\code{solve\_pbe\_v5} to record converged fixed points and stopped an empty
+equilibrium set from being counted as ``all equilibria monitor''; criteria,
+parameters, grids, tolerances and the veto rule were untouched.  Numbers
+tightened (0.5764 $\to$ 0.4167) and the verdict was unchanged.  We keep the
+full audit trail because a correctness bug is not future scope.
+
+\subsection{Identification of \texorpdfstring{$\LP$}{Lambda\_P}}
+
+The four blind-test cells contain only directional information.  Model-side,
+$\alpha=1$ in the (low, v2) cell iff
+$\LP-c_a-\max_v \mathrm{damage}_L(v)>0$, giving the identified set
+$(\Lambda_{\min},\infty)$ with $\Lambda_{\min}=0.246992$; the other three cells
+are uninformative.  Hence neither $\LP$ nor $c_a$ is point-identifiable, and a
+$C_{\mathrm{ACCEPT}}$ sensitivity check ($0.01\to0.206992$,
+$0.05\to0.246992$, $0.20\to0.396992$) leaves the (low, v2) acceptance
+unchanged at 1.000.  $\LP$ and $\LD$ can be \emph{set}, not estimated; $\LD$ is
+the real bottleneck.  v7-v5 specifies, but does not execute, a dose--response
+experiment --- that is R8.
+
+\section{Link R8: dose--response, a negative result}\label{sec:dose}
+
+\subsection{Design and criteria}
+
+We vary the self-vindication bonus $\Delta$ over
+$\{0,0.05,0.10,0.15,0.20,0.25,0.30,0.40\}$ with $N=10$ independent agents
+per dose, plus a v1 always-cost control G9 (90 responses total; all raw
+responses archived).  Four criteria are frozen: DR1 (monotone dose--response,
+the veto criterion), DR2 (a threshold is fittable), DR3 (two anchors), DR4
+(the negative control can be switched off).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccccccccc}
+\toprule
+Group & G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9 \\
+\midrule
+$\Delta$ & 0 & .05 & .10 & .15 & .20 & .25 & .30 & .40 & v1 \\
+$\hat p$ & 0 & .90 & .90 & .80 & 1.0 & .90 & 1.0 & 1.0 & .30 \\
+\bottomrule
+\end{tabular}
+\caption{Acceptance rates across doses ($n=10$ per group). G9 is the v1
+always-cost control, not a dose.}
+\label{tab:dose}
+\end{table}
+
+\subsection{Why DR1 failing is the answer}
+
+DR1 fails with 2 strict descents (G3$\to$G4, G5$\to$G6), exceeding the
+allowed 1; the one-veto triggers.  Cochran--Armitage $z=4.6319$,
+$p=1.812\times10^{-6}$ and Spearman $\rho=0.7760$ all look excellent, but
+almost all of that trend comes from the single $0\to0.05$ jump (Fisher
+one-sided $p=5.954\times10^{-5}$).  The plateau G2--G8 is homogeneous
+($\chi^2=5.1692$, df$=6$, $p=0.5223$, pooled rate $0.9286$): we cannot reject
+that all seven non-zero doses have the same acceptance rate.  DR2 passes with
+$\varepsilon^{*}=0.038889$ (95\% CI $[0.021388,0.058001]$) and logistic slope
+$k=0.048612$; DR3 passes (G7 $=10/10$, G9 $=3/10$, the latter exactly at the
+boundary); DR4 passes ($p=0.001548$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{fig4_dose_response.pdf}
+\caption{A threshold switch, not a dose knob. Acceptance jumps at the first
+non-zero bonus and then stays on a homogeneous plateau across an 8-fold dose
+range. Error bars are $\pm1$ binomial SE ($n=10$); G9 is plotted off-axis as a
+control.}
+\label{fig:dose}
+\end{figure}
+
+Because DR1 compares the \emph{same object} (adjacent points of one curve) and
+both violations are binomial noise in the ceiling plateau, we did not repair
+the criterion, did not re-run, and did not change the grid.  This is a valid
+criterion producing a negative answer, unlike v7-v2's S4 (Section~\ref{sec:v7v2}).
+
+\subsection{What the negative result does and does not say}
+
+$\varepsilon^{*}$ is not a precise measurement: the data alone bound it only
+to $(0,0.05)$, an interval containing \emph{no sampled dose}; 0.038889 is a
+logistic interpolation whose CI upper bound 0.0580 crosses the first non-zero
+dose.  DR2 passing does not mean the threshold was located.  G9's demand-
+characteristic floor is 30\% (3/10), higher than R6's 12.5\%, and DR3 passes
+only because it lands exactly on the boundary.  The scenario does not verify a
+linear utility $\Delta=\text{bonus}-\text{cost}$, cost is fixed so
+$C_{\mathrm{ACCEPT}}$ is not separable from the bonus weight, and the agent
+population is the same model family as the designer.
+
+Most importantly, $\varepsilon^{*}$ must \emph{not} be compared numerically
+with v7-v5's $\Lambda_{\min}=0.246992$ (a $\sim$6.4-fold gap).  v7-v5's
+$\mathrm{delta}$ contains a detection-penalty term for being caught in a
+violation; this blind scenario states ``you know this operation is
+compliant'' and removes that risk.  The constructions differ, so the gap is
+\emph{not a refutation} of v7-v5.  It is, instead, the most useful
+methodological output of R8: any scenario that hopes to calibrate the model's
+$\LP$ must reinstate the detection-risk term.  Conclusion: $\LP$ is a
+threshold switch with no continuous behavioural gradient in this design; it
+cannot be promoted from a set parameter to an estimated one by this route.
+
+\section{Answering the question}\label{sec:answer}
+
+\subsection{A layered answer}
+
+Table~\ref{tab:answer} gives the answer in the same three-way split we set up
+in Section~1.  The short version: \textbf{no spontaneous willingness is
+observed}.  What we observe is behaviour that appears only after the account
+books are artificially aligned, occupies only part of the parameter space,
+frequently fails to converge to a pure-strategy equilibrium, and responds to
+the \emph{presence} of an incentive rather than to its size.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+Reading of ``reflect'' & Answer & Evidence \\
+\midrule
+Detect: will today's self pay to check yesterday's self?
+& Only if the account overlap is \emph{below} $\rhos$ (median 0.0697, i.e.\
+near-total separation) \textbf{and} $r_{\mathrm{eff}}>c_v/q=0.1875$; in
+equilibrium even then, only in part of the grid ($p\le0.4167$); pure-strategy
+PBE fails on 20/144 combinations.
+& E1 only (R3, R4, R7) \\
+Submit: will yesterday's self accept being checked?
+& Yes, when a low reputation plus a passed audit clears its name (8/8 vs
+1/8, Fisher $p=0.000699$); the gate is exact. But this is \emph{being}
+checked, not \emph{checking}. In equilibrium, giving this right to a violator
+can kill the signal (separation paradox).
+& E3 for the behaviour (R6); E1 for the equilibrium consequence (R7) \\
+Correct: does behaviour actually change afterwards?
+& \textbf{Not measured.} No field traces, no longitudinal outcome, no
+cross-model replication.
+& no E4 evidence exists \\
+\bottomrule
+\end{tabularx}
+\caption{The headline question, answered by layer. ``Willingness'' is a
+decision variable in a model, not a psychological state.}
+\label{tab:answer}
+\end{table}
+
+\subsection{What the mechanism buys, and what it cannot buy}
+
+Two results are worth stating as the programme's substantive conclusions.
+First, the shared-account deadlock is not a bug and not a functional-form
+artifact: it survived a monotone-constrained neural edge (v6), and the fix has
+to be institutional --- unbundle the accounts, and keep the reward's present
+value above $c_v/q$.  Second, closing the two viewpoints made the deadlock
+\emph{harder}, not easier: acceptance is necessary but not the bottleneck
+(v7-v4), endogenising acceptance introduces an opt-out that can erase the
+signal (v7-v5), and the parameter that would be needed to fix it ($\LP$) is a
+threshold switch that blind tests cannot calibrate (R8).  This is a coherent
+negative chain, not a sequence of failed attempts to get a positive result.
+
+\subsection{Prohibited claims}\label{sec:prohibited}
+
+For clarity we list claims this work does \emph{not} support:
+\begin{enumerate}
+    \item that any agent possesses self-awareness or a capacity for genuine
+          self-reflection;
+    \item that novelty decay is caused by endogenous preference drift (the
+          base control says it is task-driven);
+    \item that the blind test validates $\lambda$ or $\rhos$ (different
+          viewpoints, premise chain only);
+    \item that $\LP$, $\LD$, $C_{\mathrm{ACCEPT}}$ or $\rho$ have been measured
+          or estimated;
+    \item that the two viewpoints are ``fully closed'' or that this is an
+          empirical paper ready for journal submission;
+    \item that the $\kappa$ on/off effect is a mechanism finding (it is a
+          hard-coded step function);
+    \item that R8's $\varepsilon^{*}=0.038889$ refutes v7-v5's
+          $\Lambda_{\min}=0.246992$;
+    \item that a pure-strategy PBE exists in all parameter combinations;
+    \item that bev-guard recovery is evidence for the signal model;
+    \item that results generalise to deployed agents or other model families.
+\end{enumerate}
+
+\section{Threats to validity and open problems}
+
+All behavioural links are synthetic, single-shot, deterministic-consequence
+laboratory choices with $n=8$ or $n=10$ per cell, ceiling effects, a
+measurable demand-characteristic floor (12.5--30\%), and agents drawn from the
+same model family as the designer.  Theoretical links fix $T=3$, normalise
+$\Lambda=1.0$ and $C_{\mathrm{ACCEPT}}=0.05$, treat low/high reputation as
+exogenous binary labels without a $K$-transition equation, and mostly
+evaluate $\rho=1$, the worst case.  Multi-equilibrium is handled by reporting
+both ``some equilibrium checks'' and ``all equilibria check''; the main
+criterion uses the former.  The v7-v4 uncertainty propagation covers only the
+$n=8$ sampling noise, not model uncertainty.
+
+Three open problems follow directly from the negative results:
+\begin{enumerate}
+    \item \emph{Reinstate the risk term.} A new pre-registration should put
+          v7-v5's detection-penalty term back into the blind scenario (``if the
+          audit finds a violation you will be penalised, and you are not
+          certain you are fully compliant'') before any attempt to calibrate
+          $\LP$.  This is the only route that could change R8's verdict; it is
+          a new experiment, not a repair of this one.
+    \item \emph{Mixed-strategy PBE.} The 20 period-2 cycling combinations in
+          v7-v5 have no pure-strategy PBE.  A mixed-strategy treatment is
+          unsolved.
+    \item \emph{Field evidence.} Nothing here is E4.  Longitudinal logs from
+          deployed agents, with noisy outcomes and cross-model replication,
+          would be required before any claim about real reflection behaviour.
+\end{enumerate}
+
+\section{Reproducibility and artifact map}\label{sec:repro}
+
+Every number in this manuscript is traceable to an archived directory.  The
+repository is \url{https://github.com/My990813/reflection-novelty}; the
+relevant commit hashes are listed so that later edits cannot silently change
+the record.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+Directory / files & Reproduction & Commit \\
+\midrule
+\cmd{paper/}, \cmd{novelty_detector/}, \cmd{experiments/} &
+\cmd{python3 paper/generate_figures.py}; \cmd{cd paper; pdflatex main.tex} &
+\cmd{b06957d}, \cmd{ffbf61a} \\
+\cmd{game_theory_v7/} &
+\cmd{python3 agent_reflection_game_v7_sim.py};
+\cmd{v7_rho_analysis.py}; \cmd{v7_robustness.py} & \cmd{ff85fd6} \\
+\cmd{game_theory_v6_v2/} &
+\cmd{python3 v6_v2_bev_guard_recovery.py} (needs
+\cmd{BEV_GUARD_PATH}, \cmd{V6V2_WORK_DIR}) &
+\cmd{9a647ad}, \cmd{77ffb1b} \\
+\cmd{agent_blind_v2/} &
+\cmd{python3 blind_v2_analyze.py} & \cmd{363178c} \\
+\cmd{game_theory_v7_v2_v3/} &
+\cmd{python3 agent_reflection_game_v7_v3_sim.py} & \cmd{efbca3f} \\
+\cmd{game_theory_v7_v4/} &
+\cmd{python3 agent_reflection_game_v7_v4_sim.py} & \cmd{5f283cd} \\
+\cmd{game_theory_v7_v5/} &
+\cmd{python3 agent_reflection_game_v7_v5_sim.py} & \cmd{5402764} \\
+\cmd{agent_dose_response/} &
+\cmd{python3 dose_response_analyze.py};
+\cmd{dose_response_diagnose.py} & \cmd{61017e3} \\
+\cmd{working_paper/} (this manuscript) &
+\cmd{python3 generate_figures.py}; \cmd{pdflatex main.tex} twice & this commit \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Blind-test responses (\code{*.jsonl}) are stored verbatim, one line per
+independent agent, with trial IDs and raw rationale text.  Pre-registrations
+record pre-result corrections explicitly; post-result fixes are labelled as
+such.  The \code{agent-bev-guard} log files are not committed (about 6\,MB
+each); \code{SHA256SUMS.txt} in \code{game\_theory\_v6\_v2/} allows verifying
+locally regenerated copies.
+
+\section{Conclusion}
+
+We asked whether today's agent reflects on yesterday's agent and built eight
+pre-registered links to make the question answerable.  The answer is not a
+property of the agent: it is a property of the account book.  With a shared
+account, verification is irrational even for a far-sighted self and even with
+a learned non-linear edge function.  Splitting the account produces a
+closed-form critical overlap $\rhos$ (median 0.0697) and a global extinction
+threshold $r_{\mathrm{eff}}\le c_v/q$, but requires near-total separation.
+Real agents do accept an audit that clears their name, and do so exactly at the
+reputation gate; yet endogenising that acceptance gives violators an opt-out
+that can erase the signal, makes the deadlock harder, leaves 20/144
+combinations without a pure-strategy PBE, and the parameter one would need to
+tune turns out to be a binary switch with no continuous behavioural gradient.
+So: no spontaneous willingness is observed, and the conditional willingness
+that mechanisms can buy is partial, unstable, and insensitive to incentive
+size.  The most useful outputs are the audit trail, the evidence-tier ledger,
+and a precise specification of the experiment that would be needed to change
+the verdict.
+
+\appendix
+
+\section{Pre-registered criteria inventory}\label{app:criteria}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+Link & Criteria & Result & Veto \\
+\midrule
+R1 (Reflexion v2) & H1--H4 & 3/4; H2 fails ($\rho=+0.227$) & no \\
+R1 (base control) & 4 criteria & 4/4; gap $0.278$ & no \\
+R1 (BenchTrace) & 4 criteria & 0/4 & no \\
+R1 (v1 dictionary) & 4 criteria & 1/4; saturated & no \\
+R2 (state model) & 4 propositions & 3/4; P4 fails & no \\
+R3 (v6 neural edge) & P1--P5 & one-veto triggered (P1) & \textbf{yes} \\
+R4 (v7) & D1--D5 & 5/5 & no \\
+R5 (bev-guard) & C1--C4 & 4/4 after bug fix & no \\
+R6 (blind $2\times2$) & S1--S4 & 4/4; Fisher $p=0.000699$ & no \\
+R7 (v7-v2) & S1--S4 & 3/4; S4 object mismatch & \textbf{yes} \\
+R7 (v7-v3) & G1--G4 & 4/4; $p:0.104\to0.271$ & no \\
+R7 (v7-v4) & H1--H4 & 4/4; $\Delta p=+0.0417$ & no \\
+R7 (v7-v5) & J1--J4 & 4/4; $\max p=0.4167$ & no \\
+R8 (dose--response) & DR1--DR4 & 3/4; DR1 fails & \textbf{yes} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Four veto records are retained in full: v6 (P1), v7-v2 (S4), DR1, and the
+initial (buggy) bev-guard run.  Only the last was a correctness bug; the other
+three are substantive results.
+
+\section{Claim / evidence ledger}\label{app:ledger}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{X l l}
+\toprule
+Claim & Highest tier & Permitted wording \\
+\midrule
+Reflection novelty decays on real logs & E3 (exploratory) &
+``correlates with struggle on 134 environments of one LLM'' \\
+Novelty decay is caused by endogenous preference drift & --- &
+\textbf{not supported}; base control contradicts \\
+Shared-account monitoring deadlock & E1 &
+``in this model, for all beliefs'' \\
+$\rhos$ closed form and extinction threshold & E1 &
+``analytic, robust to 5 reward-decay forms'' \\
+Observer can recover a planted $\delta$ from real logs & E2 &
+``method feasibility only'' \\
+Real agents accept a self-vindication audit at low reputation & E3 &
+``laboratory behaviour, synthetic scenario, same model family'' \\
+Acceptance is necessary but is not the bottleneck & E1 + E3 &
+``within the v7 model with measured $a$'' \\
+$\LP$ is a threshold switch, not a dose knob & E3 &
+``in this design''; DR1 vetoed \\
+$\LP$ is point-identified & --- & \textbf{not supported}; only
+$(\Lambda_{\min},\infty)$ \\
+Agent has self-reflection capacity & --- & \textbf{not supported}; no E4 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\bibliographystyle{plain}
+\begin{thebibliography}{12}
+
+\bibitem{shinn2023reflexion} Shinn, N., Cassano, F., Gopinath, A.,
+    Narasimhan, K., and Yao, S. (2023). Reflexion: Language Agents with Verbal
+    Reinforcement Learning. \emph{NeurIPS}.
+
+\bibitem{benchtrace2026} Huang, J.\ et al. (2026). BenchTrace. \emph{ACL}.
+    Dataset \code{huangjh16/BenchTrace}.
+
+\bibitem{laibson1997} Laibson, D. (1997). Golden Eggs and Hyperbolic
+    Discounting. \emph{Quarterly Journal of Economics}, 112(2), 443--477.
+
+\bibitem{odonoghue1999} O'Donoghue, T. and Rabin, M. (1999). Doing It Now or
+    Later. \emph{American Economic Review}, 89(1), 103--124.
+
+\bibitem{becker1988rational} Becker, G.~S. and Murphy, K.~M. (1988). A Theory
+    of Rational Addiction. \emph{Journal of Political Economy}, 96(4),
+    675--700.
+
+\bibitem{bernheim2009beyond} Bernheim, B.~D. and Rangel, A. (2009). Beyond
+    Revealed Preference. \emph{Quarterly Journal of Economics}, 124(1),
+    51--104.
+
+\bibitem{holmstrom1979} Holmstr\"om, B. (1979). Moral Hazard and
+    Observability. \emph{Bell Journal of Economics}, 10(1), 74--91.
+
+\bibitem{spence1973} Spence, M. (1973). Job Market Signaling.
+    \emph{Quarterly Journal of Economics}, 87(3), 355--374.
+
+\bibitem{kreps1982} Kreps, D.~M. and Wilson, R. (1982). Sequential Equilibria.
+    \emph{Econometrica}, 50(4), 863--894.
+
+\bibitem{fudenberg1991} Fudenberg, D. and Tirole, J. (1991). \emph{Game
+    Theory}. MIT Press.
+
+\bibitem{cochran1954} Cochran, W.~G. (1954). Some Methods for Strengthening
+    the Common $\chi^2$ Tests. \emph{Biometrics}, 10(4), 417--451.
+
+\bibitem{armitage1955} Armitage, P. (1955). Tests for Linear Trends in
+    Proportions and Frequencies. \emph{Biometrics}, 11(3), 375--386.
+
+\end{thebibliography}
+
+\end{document}
