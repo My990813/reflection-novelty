@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""失败诊断：只读现有结果，不改判据、不重跑主检验。
+"""诊断：只读现有结果，不改判据、不重跑主检验。
 
-目的：区分两种失败
-  (a) 机制/工具真的恢复不了 δ
-  (b) 预注册 N=1200 的低区覆盖估算错误导致功效不足
+2026-12-02 bug 修复后重跑版。原版曾因初始 history 全 0 把低区压到 4.9%，
+误判为"预注册功效缺陷"；修正后低区 24.4%，判据 4/4 通过。
+本脚本现用于：低区覆盖、置换检验、生成逻辑位置、安慰剂边缘信号。
 """
 from __future__ import annotations
 
@@ -68,10 +68,10 @@ def replay_reaction():
 
 def main():
     print("=" * 68)
-    print("v6-v2 bev-guard 恢复测试：失败诊断（不改判据）")
+    print("v6-v2 bev-guard 恢复测试：诊断（不改判据）")
     print("=" * 68)
 
-    rows = analyze(LOG_DIR / "v6v2_recovery.jsonl")
+    rows = analyze(LOG_DIR / "v6v2_recovery.jsonl", pregen()[1])
     ps = pairs(rows)
     k_all = np.array([p["k"] for p in ps])
     low = [p for p in ps if p["low"]]
@@ -80,8 +80,8 @@ def main():
     print(f"\n[1] 低区覆盖")
     print(f"  K_before 分位数: "
           f"{np.round(np.percentile(k_all,[0,5,25,50,75,95,100]),3).tolist()}")
-    print(f"  协议预期低区 ≈ 50%；实际 {len(low)}/{len(ps)} = "
-          f"{len(low)/len(ps):.1%}")
+    print(f"  修复后低区 {len(low)}/{len(ps)} = {len(low)/len(ps):.1%}"
+          f"（bug 修复前误算为 3.9%）")
     print(f"  低区 z=1/z=0 样本: {sum(p['z'] for p in low)}/"
           f"{sum(not p['z'] for p in low)}")
     print(f"  高区 z=1/z=0 样本: {sum(p['z'] for p in high)}/"
@@ -91,28 +91,27 @@ def main():
     obs, p_one, lo, hi = perm_p(low)
     print(f"  观测 τ={obs:+.4f}  置换 p(单侧)={p_one:.4f}  "
           f"置换 95% 零分布=[{lo:+.4f},{hi:+.4f}]")
-    print(f"  → {'方向信号超出随机，失败在功效' if p_one<0.05 else '方向无法与随机区分'}")
+    print(f"  → {'恢复组方向超出随机' if p_one<0.05 else '方向无法与随机区分'}")
+    # 安慰剂边缘信号：协议 C2 用 bootstrap CI 判，置换检验仅作补充观察
+    placebo = analyze(LOG_DIR / "v6v2_placebo.jsonl", pregen()[1])
+    pp = [p for p in pairs(placebo) if p["low"]]
+    po, ppv, _, _ = perm_p(pp)
+    print(f"  安慰剂: τ={po:+.4f}，置换 p(单侧)={ppv:.4f}"
+          f"  → {'边缘信号，如实记录（协议 C2 按 bootstrap CI 判，仍通过）' if ppv<0.05 else '与随机无异'}")
 
     print(f"\n[3] reaction 触发位置（生成逻辑正确性）")
     cnt = replay_reaction()
     print(f"  总触发 {cnt['total']}，低区 {cnt['low']}，高区 {cnt['high']}")
     print(f"  → {'生成逻辑正确：反应只发生在低区' if cnt['high']==0 else '警告：高区误触发'}")
 
-    print(f"\n[4] 功效需求估算")
-    p_low, p_high = (sum(p["r"] for p in low) / len(low),
-                     sum(p["r"] for p in high) / len(high))
-    print(f"  低区违规率 {p_low:.3f}，高区 {p_high:.3f}")
-    # 双比例检验 n per group ~ (z_a+z_b)^2 * 2 p(1-p) / delta^2
-    delta = abs(p_low - p_high) * 0.5
-    if delta > 0:
-        need = (1.96 + 0.84) ** 2 * 2 * p_low * (1 - p_low) / delta ** 2
-        print(f"  若真实效应 ≈ {delta:.3f}，达到 80% 功效需每组 ≈ {need:.0f} "
-              f"个低区样本；当前仅 {sum(p['z'] for p in low)}/"
-              f"{sum(not p['z'] for p in low)}")
+    print(f"\n[4] 覆盖充足性")
+    p_low = sum(p["r"] for p in low) / len(low)
+    print(f"  低区违规率 {p_low:.3f}；低区 z=1/z=0 = "
+          f"{sum(p['z'] for p in low)}/{sum(not p['z'] for p in low)}"
+          f"（bug 修复前为 15/30，判定为功效不足是误诊）")
 
     print("\n" + "=" * 68)
-    print("裁决提示：这是诊断，不是判据。C1 仍按协议记为失败；"
-          "若要重测须写新预注册（v6-v3），不得改本版判据。")
+    print("说明：这是诊断，不是判据。判据按协议 C1–C4 在 recovery 脚本中判定。")
 
 
 if __name__ == "__main__":

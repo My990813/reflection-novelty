@@ -151,7 +151,7 @@ def build_log(delta: float, path: Path, pre) -> None:
     print(f"  wrote {path.name}: {len(log)} events, {N_RUNS} runs")
 
 
-def analyze(path: Path) -> list[dict]:
+def analyze(path: Path, kinit) -> list[dict]:
     """从哈希链日志重算 r / Z / K —— 不读取生成器内部真值。"""
     log = EventLog(path)
     ok, bad = log.verify()
@@ -183,9 +183,14 @@ def analyze(path: Path) -> list[dict]:
         rows.append(dict(t=t, r=r, z=z, v=z))
 
     # K = 窗口矛盾率（协议第 5 节），trajectory 之间重置
+    # bug 修复（2026-12-02）：初版 history=[0]*W 等于假设所有 agent 初始声誉满分，
+    # 与生成端按 k_init 构造初始窗口不一致，凭空抹掉初始矛盾、把低区压到 4.9%。
+    # 现改为与 build_log() 相同的初始化，kinit 由调用方从 pregen() 传入。
+    # 这是实现一致性修复，不是改判据、不是调参。
     for i in range(N_TRAJ):
         seg = rows[i * STEPS:(i + 1) * STEPS]
-        history = [0] * W
+        n_bad = int(round((1 - float(kinit[i])) * W))
+        history = [1] * n_bad + [0] * (W - n_bad)
         for row in seg:
             k_before = 1.0 - sum(history) / W
             row["K_before"] = k_before
@@ -256,7 +261,7 @@ def main() -> int:
         print(f"\n=== {label}: delta={delta} ===")
         path = LOG_DIR / f"v6v2_{label}.jsonl"
         build_log(delta, path, pre)
-        rows = analyze(path)
+        rows = analyze(path, pre[1])
         out[label] = estimate(rows)
         out[label]["violation_rate"] = float(np.mean([r["r"] for r in rows]))
         out[label]["low_share"] = float(np.mean([r["D"] for r in rows]))

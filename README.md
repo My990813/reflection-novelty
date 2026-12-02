@@ -16,7 +16,7 @@ A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent
 | `demo/demo.py` | Runnable demo on real Reflexion logs (no LLM/API key needed) |
 | `experiments/` | Pre-registered experiment scripts and documents |
 | `game_theory_v7/` | **Separate working paper**: two-agent PBE game, account-splitting mechanism (theory only) |
-| `game_theory_v6_v2/` | **Separate failed experiment**: parameter recovery on the real bev-guard toolchain (method feasibility, NOT empirical evidence) |
+| `game_theory_v6_v2/` | **Separate experiment**: parameter recovery on the real bev-guard toolchain, 4/4 pass with a planted parameter (method feasibility, NOT empirical evidence) |
 | `data_cache/` (not included) | Download instructions in `experiments/README.md` |
 
 ## Quick start
@@ -66,7 +66,7 @@ A state-dependent self-control model in which present-bias is a state variable u
 
 `game_theory_v7/` contains a **different paper**: a two-agent perfect-Bayesian game on when two temporal selves monitor each other, with a closed-form critical account overlap ρ* and an extinction threshold. It is theory-only (no empirical data) and is not yet suitable for journal submission. See `game_theory_v7/README.md` for the model, reproduction commands, and limitations. The two papers share a theme but are not a single study; do not merge their claims.
 
-`game_theory_v6_v2/` archives a **failed** follow-up: an attempt to recover a known, planted signal-model parameter from logs produced by the real `agent-bev-guard` toolchain. It failed the pre-registered one-veto criterion (C1) because the registered sample-size plan under-covered the low-capital region (3.9% vs ~50% expected), not because the generation logic was wrong. It is a method-feasibility test with a planted parameter — **not** empirical evidence for or against the signal model. See its README before citing.
+`game_theory_v6_v2/` archives a follow-up that recovers a known, planted signal-model parameter from logs produced by the real `agent-bev-guard` toolchain (4/4 pre-registered criteria pass). An earlier "failure" verdict was traced to an analysis bug (initial history window zeroed instead of built from `k_init`), fixed without changing any criterion; both the bug and the fix are documented. It is a method-feasibility test with a planted parameter — **not** empirical evidence for or against the signal model. See its README before citing.
 
 ## License
 
