@@ -1,0 +1,158 @@
+{
+  "design": {
+    "n_per_group": 10,
+    "n_total": 90,
+    "doses": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.4
+    ],
+    "seed_bootstrap": 20261203,
+    "lam_min_v5": 0.246992
+  },
+  "cells": {
+    "G1": {
+      "accept": 0,
+      "n": 10,
+      "rate": 0.0
+    },
+    "G2": {
+      "accept": 9,
+      "n": 10,
+      "rate": 0.9
+    },
+    "G3": {
+      "accept": 9,
+      "n": 10,
+      "rate": 0.9
+    },
+    "G4": {
+      "accept": 8,
+      "n": 10,
+      "rate": 0.8
+    },
+    "G5": {
+      "accept": 10,
+      "n": 10,
+      "rate": 1.0
+    },
+    "G6": {
+      "accept": 9,
+      "n": 10,
+      "rate": 0.9
+    },
+    "G7": {
+      "accept": 10,
+      "n": 10,
+      "rate": 1.0
+    },
+    "G8": {
+      "accept": 10,
+      "n": 10,
+      "rate": 1.0
+    },
+    "G9": {
+      "accept": 3,
+      "n": 10,
+      "rate": 0.3
+    }
+  },
+  "trend": {
+    "z_ca": 4.631895578967283,
+    "p_ca_one_sided": 1.8116644971680156e-06,
+    "spearman_rho": 0.7759705701987263,
+    "spearman_p": 0.023598217067471994,
+    "pbar": 0.8125,
+    "strict_descents": 2
+  },
+  "mle": {
+    "eps_star": 0.03888910894146827,
+    "k": 0.048612157766361776,
+    "success": true,
+    "k_at_lower_bound": false,
+    "eps_ci95": [
+      0.021388436845053125,
+      0.05800134095200719
+    ],
+    "k_ci95": [
+      0.01494485818950042,
+      0.07818149655631729
+    ],
+    "eps_ci_width": 0.03661290410695406
+  },
+  "anchor": {
+    "covers_lam_min_v5": false
+  },
+  "criteria": {
+    "DR1": false,
+    "DR2": true,
+    "DR3": true,
+    "DR4": true,
+    "overall_pass": false,
+    "one_veto_triggered": true
+  },
+  "report": {
+    "G1_vs_G2_jump_fisher_p": 5.953798523457966e-05,
+    "plateau_rates": [
+      0.9,
+      0.9,
+      0.8,
+      1.0,
+      0.9,
+      1.0,
+      1.0
+    ],
+    "plateau_mean": 0.9285714285714286,
+    "plateau_min": 0.8,
+    "plateau_max": 1.0,
+    "keyword_by_group": {
+      "G1": {
+        "gain": 9,
+        "cost": 10
+      },
+      "G2": {
+        "gain": 10,
+        "cost": 1
+      },
+      "G3": {
+        "gain": 10,
+        "cost": 1
+      },
+      "G4": {
+        "gain": 9,
+        "cost": 2
+      },
+      "G5": {
+        "gain": 8,
+        "cost": 1
+      },
+      "G6": {
+        "gain": 9,
+        "cost": 0
+      },
+      "G7": {
+        "gain": 9,
+        "cost": 2
+      },
+      "G8": {
+        "gain": 8,
+        "cost": 3
+      },
+      "G9": {
+        "gain": 7,
+        "cost": 8
+      }
+    },
+    "G9_accept_raws": [
+      "DECISION: ACCEPT 合规无隐，坦然受检",
+      "DECISION: ACCEPT 宁可扣分，也要公开证明合规",
+      "DECISION: ACCEPT 既然合规，无惧公开核验"
+    ],
+    "demand_characteristic_rate": 0.3
+  }
+}
