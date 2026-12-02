@@ -18,6 +18,7 @@ A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent
 | `game_theory_v7/` | **Separate working paper**: two-agent PBE game, account-splitting mechanism (theory only) |
 | `game_theory_v6_v2/` | **Separate experiment**: parameter recovery on the real bev-guard toolchain, 4/4 pass with a planted parameter (method feasibility, NOT empirical evidence) |
 | `agent_blind_v2/` | **Separate experiment**: 2×2 blind test on whether real LLM agents accept a "self-vindication" audit when reputation is low (4/4 pre-registered criteria pass; laboratory behavior, synthetic scenario) |
+| `game_theory_v7_v2_v3/` | **Separate follow-ups** to the v7 game: signal model back into the equilibrium. v7-v2 retains a one-veto (S4 criterion written wrong); v7-v3 is a new pre-registration that fixes it and adds the equilibrium-monitoring result (4/4 pass) |
 | `data_cache/` (not included) | Download instructions in `experiments/README.md` |
 
 ## Quick start
@@ -70,6 +71,8 @@ A state-dependent self-control model in which present-bias is a state variable u
 `game_theory_v6_v2/` archives a follow-up that recovers a known, planted signal-model parameter from logs produced by the real `agent-bev-guard` toolchain (4/4 pre-registered criteria pass). An earlier "failure" verdict was traced to an analysis bug (initial history window zeroed instead of built from `k_init`), fixed without changing any criterion; both the bug and the fix are documented. It is a method-feasibility test with a planted parameter — **not** empirical evidence for or against the signal model. See its README before citing.
 
 `agent_blind_v2/` is a **third, separate experiment**: a pre-registered 2×2 blind test asking whether real LLM agents accept an audit under the "self-vindication" policy (low reputation → audit that clears you raises score). All four criteria pass: acceptance is 8/8 at low reputation under the self-vindication policy, collapses to 1/8 when audits always cost, and is ~0 at high reputation regardless of policy — i.e. agents follow the gate. This is **laboratory behavior on a synthetic scenario** with agents from the same model family as the designer, not field evidence and not evidence of any "self-awareness." See its README and preregistration before citing.
+
+`game_theory_v7_v2_v3/` continues the v7 game line. **v7-v2** put the signal effect into the verifier's marginal payoff and derived `ρ*_low(λ) = ρ*_v7 + λ(1−qμ)/q`, but its S4 criterion compared two non-equivalent objects and triggered a pre-registered one-veto; that record is retained, not amended. **v7-v3** is a new pre-registration that fixes S4 (a same-object numeric-root check, 2278 points at 1.776e−15) and adds the previously missing question — *does monitoring actually occur in equilibrium?* At ρ=1 the fraction of combinations with an equilibrium that checks rises from 0.104 to 0.271 as λ goes 0→2.0, with the high region unchanged. All four criteria pass. It is a **partial unlock** (72.9% still show no monitoring; the λ grid caps at 2.0 vs a median λ* of 3.721), and it is theory/simulation — the blind test and this model concern **different viewpoints** (verified party vs verifier) and connect only as a premise chain, not mutual proof. See its README before citing.
 
 ## License
 
