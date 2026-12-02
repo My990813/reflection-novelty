@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\title{When Can a Future Self Monitor a Present Self?\\
+Closed-Form Thresholds in an Intertemporal Game with\\
+Endogenous Account Separation}
+
+\author{Mengyan Li}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard models of intertemporal self-control treat the present and future self as a single decision maker sharing one reputational account. We show that this arrangement systematically destroys monitoring: when a verified transgression debits a capital account shared by both selves, the rational future self declines to verify---not from present bias, but because acting harms itself. We replace the binary assumption of a shared account with a continuous overlap parameter $\rho\in[0,1]$ and solve the resulting Perfect Bayesian Equilibrium. We obtain a closed-form critical overlap
+$\rho^* = C(\kappa)/[0.64\,\beta\delta\,\hat d_D\,M(\beta\delta)]$,
+with $M(\beta\delta)=\beta\delta(1+\beta\delta)$ for $T=3$. On all 117 pure-strategy parameterizations admitting $\rho^*\in(0,1)$, the formula matches numerical equilibrium thresholds to $2.9\times10^{-5}$. We further prove a pure-strategy condition $\beta\delta\,\hat d_P\,M < 1.3918$ that correctly classifies all 12 mixed-strategy cases, and a global extinction threshold $r_{\mathrm{eff}} < c_v/q = 0.1875$ above which monitoring is possible: below it, no amount of account separation helps. Robustness across five reward-decay specifications confirms the closed form and the monotonicity $\partial\rho^*/\partial\kappa \le 0$, while showing that the apparent ``on/off'' effect of the cooling period in the baseline is an artifact of the step-function reward specification. The calibrated baseline reward for $\kappa>0$ ($0.2000$) lies only $0.0125$ above the extinction threshold, indicating that the monitoring region is knife-edge.
+\end{abstract}
+
+\section{Introduction}
+
+Self-control failures persist even when agents are fully informed and forward-looking. The canonical explanation is present bias: the current self discounts the future too heavily \cite{laibson1997,odonoghue1999}. This paper develops a distinct mechanism: \emph{monitoring failure}. The future self may want to discipline the present self, but the institutional arrangement can make the act of monitoring self-harming.
+
+Concretely, suppose present and future selves share a single face. The present self indulges; the future self detects and reports it; the penalty is deducted from the \emph{same} capital account. The future self then optimally chooses not to look. This is strategic ignorance: not ``I do not care,'' but ``I cannot afford to know.'' The outcome is not an assumption about preferences but an equilibrium consequence of who bears the loss.
+
+\paragraph{Why the shared-account model is insufficient.}
+Our earlier work established that under a shared account, zero verification is the unique equilibrium for the vast majority of parameterizations, and that this conclusion is invariant to the functional form of the interaction terms. That result is, however, self-fulfilling: the shared account is fixed ex ante, so only one outcome is possible. A publishable mechanism requires a regime boundary---conditions under which monitoring lives versus dies.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+    \item We parameterize account overlap as a continuous $\rho\in[0,1]$, with $\rho=1$ recovering the shared-account benchmark and $\rho=0$ full separation (Section~\ref{sec:model}).
+    \item We prove a closed-form critical overlap $\rho^*$ and characterize its domain of validity (Section~\ref{sec:results}).
+    \item We prove a global extinction threshold on the reward, independent of the pure-strategy condition (Section~\ref{sec:extinction}).
+    \item We run a robustness check over five reward-decay functions, separating structural results from specification artifacts (Section~\ref{sec:robust}).
+\end{enumerate}
+
+\paragraph{What this paper is not.}
+This is a theoretical mechanism-design paper. The overlap parameter $\rho$ is normative---it asks how independent the accounts \emph{would have to be} for monitoring to arise---and is not estimated from behavioral data. We make no claim that $\rho$ is directly observable in agents.
+
+\section{Model}\label{sec:model}
+
+\subsection{Players and timing}
+
+There are two sequential selves. The \emph{Planner} (present self) chooses an effort tier $a\in\{L,H\}$, with immediate benefits $b_L=1$ and $b_H=2$. The \emph{Doer} (future self) observes a noisy signal of $a$, forms posterior belief $\mu=\Pr(a=H)$, and chooses whether to verify, $v\in\{0,1\}$, at cost $c_v=0.15$.
+
+If verification reveals $a$, a reward $r_{\mathrm{eff}}(\kappa)$ is credited to the Doer's private account, and capital damage $d_a$ is split: the fraction $\rho d_a$ is debited from the overlapping portion (borne by the Doer), and $(1-\rho)d_a$ from the Planner's private account. Thus $\rho$ is the only channel through which verification can harm the verifier.
+
+\subsection{Locked parameters}
+
+All parameters are fixed by pre-registration before estimation:
+
+\begin{table}[h]
+\centering
+\caption{Locked parameters.}
+\begin{tabular}{lll}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Immediate benefit ($L/H$) & $b_L,b_H$ & $1.0,\,2.0$ \\
+True damage ($L/H$) & $d_L,d_H$ & $0.15,\,1.00$ \\
+Natural detection ($L/H$) & $\pi_L,\pi_H$ & $0.05,\,0.20$ \\
+Verification precision & $q$ & $0.80$ \\
+Verification cost & $c_v$ & $0.15$ \\
+False-accusation penalty & $c_f$ & $0.50$ \\
+Base reward & $r$ & $0.40$ \\
+Capital weight & $\theta$ & $1.0$ \\
+Periods & $T$ & $3$ \\
+Overlap grid & $\rho$ & $0,0.1,\dots,1.0$ \\
+Discount rate & $\beta\delta$ & $0.20,0.40,0.63,0.80$ \\
+Cooling period & $\kappa$ & $0,1,2,3$ \\
+Beliefs & $\hat d_P,\hat d_D$ & $\{0.5,1.0,1.5\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+with $r=0.40$, $T=3$, $K_0=3.0$, $\beta\delta\in\{0.20,0.40,0.63,0.80\}$, and $\hat d_P,\hat d_D\in\{0.5,1.0,1.5\}$. The reward is $r_{\mathrm{eff}}(0)=r=0.40$ and $r_{\mathrm{eff}}(\kappa)=r/2=0.20$ for $\kappa\ge 1$.
+
+For $T=3$ the horizon multiplier simplifies to
+\begin{equation}
+    M(\beta\delta) = \frac{\beta\delta(1-\beta\delta^{T-1})}{1-\beta\delta}
+    = \beta\delta(1+\beta\delta).
+    \label{eq:M}
+\end{equation}
+
+\subsection{Best responses}
+
+The Doer's expected marginal payoff from verifying is
+\begin{align}
+    m(\mu;\rho) ={}& q\mu\,r_{\mathrm{eff}}(\kappa)
+    - (1-q)(1-\mu)c_f - c_v \nonumber \\
+    &- \rho\,\beta\delta\,\theta\,\hat d_D\,M\,q
+    \Big[\mu d_H(1-\pi_H) + (1-\mu)d_L(1-\pi_L)\Big].
+    \label{eq:m}
+\end{align}
+Only the second line depends on $\rho$. The Planner's net benefit from $H$ over $L$ is
+\begin{equation}
+    u_H - u_L = (b_H-b_L) - \beta\delta\,\theta\,\hat d_P\,M
+    \Big[d_H\big(\pi_H+(1-\pi_H)qv\big) - d_L\big(\pi_L+(1-\pi_L)qv\big)\Big].
+    \label{eq:planner}
+\end{equation}
+
+\subsection{Solution concept}
+
+We solve for Perfect Bayesian Equilibria by damped fixed-point iteration on $\mu$,
+using the initial grid $\{0,0.25,0.5,0.75,1.0\}$, damping $0.5$, and tolerance
+$10^{-9}$. As a consistency check, $\rho=1$ reproduces our earlier
+shared-account model on all 144 parameter combinations exactly.
+
+\section{Main results}\label{sec:results}
+
+\subsection{Pure-strategy condition and closed-form threshold}
+
+\begin{lemma}[Pure-strategy region]\label{lem:pure}
+If
+\begin{equation}
+    \beta\delta\,\hat d_P\,M(\beta\delta) < \frac{1}{0.7185} \approx 1.3918,
+    \label{eq:pure}
+\end{equation}
+then the Planner strictly prefers $H$ for every $v\in\{0,1\}$, so $\mu^*=1$ in every equilibrium and $\mu^*$ is independent of $\rho$.
+\end{lemma}
+
+\begin{proof}
+Substituting parameters into \eqref{eq:planner}, the bracket equals
+\[
+    \underbrace{1.0(0.20+0.80\cdot 0.8v)}_{d_H(\cdot)}
+    - \underbrace{0.15(0.05+0.95\cdot 0.8v)}_{d_L(\cdot)}
+    = 0.1925 + 0.526v .
+\]
+The expression $u_H-u_L = 1-\beta\delta\,\hat d_P\,M(0.1925+0.526v)$ is decreasing in $v$, so its minimum over $v\in[0,1]$ is attained at $v=1$:
+\[
+    \min_v (u_H-u_L) = 1 - 0.7185\,\beta\delta\,\hat d_P\,M .
+\]
+Condition \eqref{eq:pure} makes this strictly positive, hence $H$ is strictly dominant regardless of the Doer's action. As $\rho$ enters only the Doer's payoff \eqref{eq:m}, $\mu^*=1$ cannot depend on $\rho$.
+\end{proof}
+
+\begin{proposition}[Closed-form critical overlap]\label{prop:rho}
+Assume \eqref{eq:pure}. Define
+\begin{equation}
+    C(\kappa) = q\,r_{\mathrm{eff}}(\kappa) - c_v, \qquad
+    \rho^* = \frac{C(\kappa)}
+    {q\,d_H(1-\pi_H)\,\beta\delta\,\hat d_D\,M(\beta\delta)}.
+    \label{eq:rho}
+\end{equation}
+Then $\rho^*<\rho$ implies $v^*=0$ and $\rho<\rho^*$ implies $v^*=1$, with a tie at $\rho=\rho^*$. Under the locked parameters,
+\begin{equation}
+    \rho^* = \frac{C(\kappa)}{0.64\,\beta\delta\,\hat d_D\,M(\beta\delta)},
+    \quad C(0)=0.17,\quad C(\kappa\ge1)=0.01 .
+    \label{eq:rho_num}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:pure}, $\mu=1$. Then $(1-\mu)=0$ eliminates the false-accusation term, and the belief bracket in \eqref{eq:m} reduces to $d_H(1-\pi_H)=1.0(1-0.20)=0.8$. Hence
+\begin{equation}
+    m(1;\rho) = q\,r_{\mathrm{eff}}(\kappa) - c_v
+    - \rho\,\beta\delta\,\hat d_D\,M\,q\,0.8
+    = C(\kappa) - 0.64\,\rho\,\beta\delta\,\hat d_D\,M .
+    \label{eq:m1}
+\end{equation}
+The slope $\partial m/\partial\rho = -0.64\,\beta\delta\,\hat d_D\,M$ is strictly negative for $\beta\delta>0$, $\hat d_D>0$, so $m$ is strictly decreasing and crosses zero exactly once at \eqref{eq:rho}. Since the Doer verifies iff $m>0$, the sign comparison gives the two regimes.
+\end{proof}
+
+Numerical verification with bisection (tolerance $10^{-4}$): among the 132 parameter combinations satisfying \eqref{eq:pure}, 117 admit $\rho^*\in(0,1)$; on these, the closed form matches the numerical threshold with maximum error $2.9\times10^{-5}$ and no error above $10^{-3}$. The remaining 15 combinations have $\rho=1$ still verifying and therefore require no separation.
+
+\begin{proposition}[Comparative statics]\label{prop:cs}
+In the pure-strategy region:
+\begin{enumerate}
+    \item[(i)] $\rho^*$ is strictly decreasing in $\beta\delta$, and the dependence is superlinear: $\rho^*\propto[\beta\delta^2(1+\beta\delta)]^{-1}$ by \eqref{eq:M}.
+    \item[(ii)] $\rho^*$ is strictly decreasing in $\hat d_D$.
+    \item[(iii)] $\rho^*$ is independent of $\hat d_P$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Immediate from \eqref{eq:rho_num}: $\beta\delta\,M=\beta\delta^2(1+\beta\delta)$ is strictly increasing for $\beta\delta>0$; $\hat d_D$ appears in the denominator; $\hat d_P$ does not appear at all once Lemma~\ref{lem:pure} pins $\mu=1$.
+\end{proof}
+
+\subsection{Mixed-strategy boundary}
+
+\begin{proposition}[Failure of the closed form]\label{prop:mixed}
+If $\beta\delta\,\hat d_P\,M \ge 1/0.7185$, Lemma~\ref{lem:pure} fails: $\mu$ depends on $\rho$, and the closed form \eqref{eq:rho} is no longer exact.
+\end{proposition}
+
+The analytic condition identifies exactly 12 of 144 combinations (all with $\beta\delta=0.8$, $\hat d_P=1.5$), with zero misclassification. In seven of them the closed-form error exceeds $10^{-3}$, reaching $0.0226$. Two of these combinations also exhibit a transient non-monotonicity near $\rho\approx0.35$, generated by the multiplicity of fixed points.
+
+\subsection{Global extinction threshold}\label{sec:extinction}
+
+\begin{proposition}[Reward extinction]\label{prop:ext}
+Let $r_{\mathrm{eff}}$ be the verification reward and define $C=q\,r_{\mathrm{eff}}-c_v$. Then:
+\begin{enumerate}
+    \item[(i)] If $r_{\mathrm{eff}} < c_v/q = 0.1875$, then $m(\mu;\rho)<0$ for every $\mu\in[0,1]$ and every $\rho\ge0$. Hence $v^*=0$ is the unique best response and monitoring is impossible at \emph{any} account separation.
+    \item[(ii)] If $r_{\mathrm{eff}} = c_v/q$, the Doer is indifferent at $\mu=1,\rho=0$.
+    \item[(iii)] If $r_{\mathrm{eff}} > c_v/q$, then $C>0$ and $\rho^*>0$ whenever the pure-strategy condition holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $g(\mu)=q\mu r_{\mathrm{eff}}-(1-q)(1-\mu)c_f-c_v$, the part of \eqref{eq:m} independent of $\rho$. It is affine and increasing in $\mu$, since its slope is $q r_{\mathrm{eff}}+(1-q)c_f>0$. Therefore $g(\mu)\le g(1)=q r_{\mathrm{eff}}-c_v=C$ for all $\mu\in[0,1]$. The remaining term in \eqref{eq:m} is nonpositive because $\rho\ge0$ and every factor ($\beta\delta,\theta,\hat d_D,M,q,d_H,d_L,1-\pi_H,1-\pi_L$) is nonnegative. Hence $m(\mu;\rho)\le C<0$ whenever $r_{\mathrm{eff}}<c_v/q$, proving (i). Part (ii) follows from $g(1)=0$ with $\rho=0$; part (iii) is Proposition~\ref{prop:rho}. Note that (i) does not require Lemma~\ref{lem:pure}, so the extinction result holds also in the mixed-strategy region.
+\end{proof}
+
+Numerical check: with $r_{\mathrm{eff}}=0.185$, all 36 tested combinations (including the mixed-strategy ones) yield zero verification even at $\rho=0$; at $r_{\mathrm{eff}}=0.190$, 33 of 36 remain active. At exactly $r_{\mathrm{eff}}=0.1875$ the solver returns the indifference value $v=0.5$, consistent with (ii).
+
+\begin{corollary}[Knife-edge calibration]\label{cor:edge}
+In the baseline specification, $r_{\mathrm{eff}}(\kappa\ge1)=0.2000$ exceeds the extinction threshold by only $0.0125$. Consequently the $\kappa>0$ monitoring region is highly sensitive to small perturbations of the reward or the verification cost.
+\end{corollary}
+
+\section{Robustness}\label{sec:robust}
+
+The closed-form threshold depends on the reward function only through the scalar $C(\kappa)=q r_{\mathrm{eff}}(\kappa)-c_v$. We therefore vary the functional form of $r_{\mathrm{eff}}(\kappa)$ while holding everything else fixed: baseline step function, linear $r/(1+0.5\kappa)$, exponential $r\,0.7^\kappa$, per-period halving $r\,0.5^\kappa$, and a flat upper bound $r$.
+
+\begin{table}[h]
+\centering
+\caption{Robustness across five reward-decay specifications. ``Constant'' counts combinations where $\rho^*$ is identical for $\kappa=1,2,3$; ``decreasing'' counts strictly decreasing sequences.}
+\begin{tabular}{lcccc}
+\toprule
+Specification & Constant & Strictly dec. & Monotone non-inc. & Closed form (max err.) \\
+\midrule
+Step (baseline) & 36/36 & 0/36 & 19/19 & 117 / $2.9\cdot10^{-5}$ \\
+Linear $1/(1+0.5\kappa)$ & 0/24 & 24/24 & 18/18 & 75 / $2.9\cdot10^{-5}$ \\
+Exponential $0.7^\kappa$ & 0/21 & 21/21 & 18/18 & 72 / $2.9\cdot10^{-5}$ \\
+Halving $0.5^\kappa$ & 0/36 & 0/36 & 19/19 & 51 / $2.9\cdot10^{-5}$ \\
+Flat (upper bound) & 19/19 & 0/19 & 19/19 & 72 / $2.9\cdot10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three conclusions follow. First, the closed form is exact in every specification: it uses only the value $C(\kappa)$, not the shape of the decay function. Second, the apparent ``on/off'' effect of $\kappa$ in the baseline is a specification artifact: it disappears under any continuous decay. Third, the direction result $\partial\rho^*/\partial\kappa\le0$ survives all five specifications, so ``longer cooling periods make monitoring harder'' is structural rather than an artifact.
+
+\section{Discussion and limitations}
+
+\paragraph{Mechanism.} The small magnitude of $\rho^*$ reflects a race between the reward $q r_{\mathrm{eff}}$ and the discounted backlash $\beta\delta\,\hat d_D\,M\,q\,d_H(1-\pi_H)$, the latter amplified superlinearly by $\beta\delta$. Account separation must be nearly complete because the backlash compounds over the horizon.
+
+\paragraph{Self-surveillance.} The correct description of the shared-account outcome is not that the future self ``ignores'' the present, but that it is institutionally disarmed: it is willing but unable to act without self-damage.
+
+\paragraph{Limitations.}
+\begin{enumerate}
+    \item The step-function reward is a pre-registered assumption; robustness shows its ``switch'' effect is not structural.
+    \item $\rho$ is normative and unobserved; no empirical identification is attempted.
+    \item $T=3$ is fixed; the form of $M(\beta\delta)$ and hence the exponent in Proposition~\ref{prop:cs}(i) depend on $T$.
+    \item Twelve mixed-strategy combinations lack a closed form and require numerical solution.
+    \item The baseline reward sits $0.0125$ above extinction, limiting the robustness of the $\kappa>0$ region to parameter perturbations.
+\end{enumerate}
+
+\section{Conclusion}
+
+A shared account is not a sufficient condition for the death of monitoring. Once the overlap between present and future selves is a parameter, there is a critical overlap $\rho^*$ separating dead from active monitoring, and $\rho^*$ admits a closed form robust to the specification of reward decay. But separation alone is not sufficient: if the reward falls below $c_v/q$, monitoring dies regardless of how independent the accounts are. The two thresholds together give a design rule for self-surveillance: accounts must be both independent \emph{and} adequately rewarded.
+
+\section*{Reproducibility}
+
+All propositions are verified by the scripts:
+\begin{itemize}
+    \item \texttt{agent\_reflection\_game\_v7\_sim.py} (equilibrium solver),
+    \item \texttt{v7\_rho\_analysis.py} (threshold analysis),
+    \item \texttt{v7\_robustness.py} (decay-function robustness).
+\end{itemize}
+{\sloppy The pre-registered design and decision criteria are in the v7
+pre-registration file: \url{agent_reflection_game_v7_PRE_REGISTERED.md}.\par}
+
+\begin{thebibliography}{99}
+\bibitem{laibson1997} Laibson, D. (1997). Golden eggs and hyperbolic discounting. \emph{Quarterly Journal of Economics}, 112(2), 443--478.
+\bibitem{odonoghue1999} O'Donoghue, T., \& Rabin, M. (1999). Doing it now or later. \emph{American Economic Review}, 89(1), 103--124.
+\bibitem{holmstrom1979} Holmstr\"om, B. (1979). Moral hazard and observability. \emph{Bell Journal of Economics}, 10(1), 74--91.
+\bibitem{becker1988} Becker, G. S., \& Murphy, K. M. (1988). A theory of rational addiction. \emph{Journal of Political Economy}, 96(4), 675--700.
+\bibitem{bernheim2009} Bernheim, B. D., \& Rangel, A. (2009). Beyond revealed preference: choice-theoretic foundations for behavioral welfare economics. \emph{Journal of Political Economy}, 117(1), 52--104.
+\end{thebibliography}
+
+\end{document}

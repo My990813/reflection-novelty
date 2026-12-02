@@ -15,6 +15,7 @@ A research artifact accompanying the working paper: *"Novelty Decay in LLM Agent
 | `novelty_detector/` | Reusable Python package + unit tests |
 | `demo/demo.py` | Runnable demo on real Reflexion logs (no LLM/API key needed) |
 | `experiments/` | Pre-registered experiment scripts and documents |
+| `game_theory_v7/` | **Separate working paper**: two-agent PBE game, account-splitting mechanism (theory only) |
 | `data_cache/` (not included) | Download instructions in `experiments/README.md` |
 
 ## Quick start
@@ -59,6 +60,10 @@ Negative results are documented too (BenchTrace 0/4, saturated v1 dictionary, in
 ## Model
 
 A state-dependent self-control model in which present-bias is a state variable updated by behavior, producing bistability (disciplined vs indulgent traps) with an analytic critical point s* = 0.1852. This is a habit-formation variant, not a game between strategic selves. See Section 2 of the paper.
+
+## A second, separate line of work
+
+`game_theory_v7/` contains a **different paper**: a two-agent perfect-Bayesian game on when two temporal selves monitor each other, with a closed-form critical account overlap ρ* and an extinction threshold. It is theory-only (no empirical data) and is not yet suitable for journal submission. See `game_theory_v7/README.md` for the model, reproduction commands, and limitations. The two papers share a theme but are not a single study; do not merge their claims.
 
 ## License
 
